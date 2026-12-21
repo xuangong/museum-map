@@ -1,3 +1,4 @@
+import { SCROLL_GUIDE_SCRIPT, wechatGuideContent } from "./components/wechat-guide"
 import { scrollArtwork } from "./scroll-preview"
 // 寄 · the 手卷 page. A vertical scroll of paper between two rollers: 签条, 引首, 画心,
 // 题跋, 鉴藏印, 观款, 卷尾. All narration is rendered on the server (WeChat crawlers and
@@ -84,6 +85,7 @@ export function ScrollPage(d: ScrollPageData): string {
 
   const script = `
 (function(){
+  ${SCROLL_GUIDE_SCRIPT}
   var B = JSON.parse(document.getElementById('juan-boot').textContent);
   var $ = function(s, r){ return (r || document).querySelector(s); };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -276,6 +278,9 @@ export function ScrollPage(d: ScrollPageData): string {
   </div>
   <div class="juan-rod" aria-hidden="true"></div>
 </main>
+<div class="wechat-guide" hidden role="button" tabindex="0" aria-label="点击右上角菜单，把这一卷寄给朋友。轻点关闭提示">
+  ${wechatGuideContent("把这一卷寄给朋友")}
+</div>
 <script id="juan-boot" type="application/json">${boot}</script>
 ${hasStrata ? `<script>${ERA_SYNTH_SCRIPT}</script><script type="module" src="${STRATA_SRC}"></script>` : ""}
 <script>${script}</script>`,

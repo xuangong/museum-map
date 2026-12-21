@@ -1,3 +1,4 @@
+import { MOBILE_WECHAT, SCROLL_GUIDE_KEY } from "../components/wechat-guide"
 import { iconTable } from "../icons"
 import { COLLECTOR_RANKS } from "~/services/museum-meta"
 import { mapPreview } from "../map-preview"
@@ -154,7 +155,7 @@ window.museumApp = function() {
     strataHelp: false,
     strataCopy: '',
     strataUrl: '',
-    mobileWechat: /MicroMessenger/i.test(navigator.userAgent) && /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent),
+    mobileWechat: ${MOBILE_WECHAT},
     _justStamped: null,
     _drawerMuseum: null,
     // 展厅灯光: the stored choice ('auto' follows the system) and the hall actually shown.
@@ -869,7 +870,7 @@ window.museumApp = function() {
     jiClose() { this._sealRequest++; this.ji.open = false; },
     jiTitle() { return { tune: '寄此曲', voyage: '寄此行', seal: '寄此印', scroll: '寄一卷' }[this.ji.kind] || '寄'; },
     async jiSeal() {
-      if (this.ji.busy) return;
+      if (this.ji.busy || this.ji.url) return;
       var request = this._sealRequest;
       this.ji.busy = true;
       try {
@@ -878,6 +879,7 @@ window.museumApp = function() {
         var j = await r.json();
         if (request !== this._sealRequest || !this.ji.open) return;
         if (!r.ok) { this.flashToast(j.error || '封卷未成，稍后再试'); return; }
+        if (!/^\\/s\\/[a-hjkmnp-z2-9]{8}$/.test(j.url)) throw new Error('Invalid scroll URL');
         try { localStorage.setItem('mmJiName', this.ji.name || ''); } catch (_) {}
         this.ji.title = j.title; this.ji.description = j.description;
         this.ji.url = location.origin + j.url;
@@ -887,9 +889,29 @@ window.museumApp = function() {
     },
     async jiSend() {
       var url = this.ji.url; if (!url) return;
-      var inApp = /MicroMessenger|HarmonyOS|HuaweiBrowser/i.test(navigator.userAgent);
-      if (!inApp && navigator.share) { try { await navigator.share({ title: this.ji.title, text: this.ji.description, url: url }); this.ji.open = false; return; } catch (_) {} }
-      try { await navigator.clipboard.writeText(url); this.flashToast('卷已封好，寄去吧'); }
+      if (this.mobileWechat) {
+        // WeChat forwards the loaded document. Keep the one-shot hint out of its URL.
+        try {
+          sessionStorage.setItem('${SCROLL_GUIDE_KEY}', JSON.stringify({ url: url, at: Date.now() }));
+          location.assign(url);
+          this.jiClose();
+        } catch (_) {
+          try { sessionStorage.removeItem('${SCROLL_GUIDE_KEY}'); } catch (_) {}
+          prompt('卷已封好，复制下面的地址寄去：', url);
+        }
+        return;
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: this.ji.title, text: this.ji.description, url: url });
+          this.jiClose();
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          if (!confirm('分享未完成，要复制链接吗？')) return;
+        }
+      } else if (!confirm('卷已封好，要复制链接吗？')) return;
+      try { await navigator.clipboard.writeText(url); this.flashToast('链接已复制'); }
       catch (_) { prompt('卷已封好，复制下面的地址寄去：', url); }
     },
 
