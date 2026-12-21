@@ -1,3 +1,4 @@
+import type { Card } from "./map-preview"
 import { html } from "~/lib/html"
 import { COVER_SRC } from "~/routes/assets"
 import { themeCss } from "./theme"
@@ -25,35 +26,42 @@ export const FONT_CSS_HREF =
   "&display=swap"
 
 // The VM receives HTTP from its TLS proxy. Use the public origin for crawler URLs.
-const ORIGIN = "https://museum.xianliao.de5.net"
-const COVER_URL = ORIGIN + COVER_SRC
-const COVER_ALT = "中国博物馆地图 · 用脚步，给历史谱曲。"
+export const ORIGIN = "https://museum.xianliao.de5.net"
+export const DEFAULT_COVER = { src: COVER_SRC, alt: "中国博物馆地图 · 用脚步，给历史谱曲。", w: 1200, h: 630 }
+type Preview = Omit<Card, "title">
 
-interface Preview {
-  path: string
-  description: string
-  type?: "article" | "website"
+// Serialized into the map client too, so transitions can remove stale image dimensions.
+export function previewMeta(card: Card, origin: string, fallback: typeof DEFAULT_COVER) {
+  const image = card.image || fallback
+  const src = origin + image.src
+  return {
+    description: card.description,
+    "og:title": card.title,
+    "og:description": card.description,
+    "og:type": card.type || "website",
+    "og:site_name": "中国博物馆地图",
+    "og:locale": "zh_CN",
+    "og:url": origin + card.path,
+    "og:image": src,
+    "og:image:type": /\.jpe?g$/i.test(src) ? "image/jpeg" : undefined,
+    "og:image:width": image.w,
+    "og:image:height": image.h,
+    "og:image:alt": image.alt,
+    "twitter:card": "summary_large_image",
+    "twitter:title": card.title,
+    "twitter:description": card.description,
+    "twitter:image": src,
+    "twitter:image:alt": image.alt,
+  }
 }
 
-function previewTags(title: string, { path, description, type = "website" }: Preview) {
-  return html`<meta name="description" content="${description}" />
-  <meta property="og:title" content="${title}" />
-  <meta property="og:description" content="${description}" />
-  <meta property="og:type" content="${type}" />
-  <meta property="og:site_name" content="中国博物馆地图" />
-  <meta property="og:locale" content="zh_CN" />
-  <meta property="og:url" content="${ORIGIN + path}" />
-  <meta property="og:image" content="${COVER_URL}" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="${COVER_ALT}" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${title}" />
-  <meta name="twitter:description" content="${description}" />
-  <meta name="twitter:image" content="${COVER_URL}" />
-  <meta name="twitter:image:alt" content="${COVER_ALT}" />
-  <link rel="image_src" href="${COVER_URL}" />`
+function previewTags(title: string, preview: Preview) {
+  const meta = previewMeta({ title, ...preview }, ORIGIN, DEFAULT_COVER)
+  const tags = Object.entries(meta).map(([key, value]) => value == null ? "" : key.startsWith("og:")
+    ? html`<meta property="${key}" content="${value}" />`
+    : html`<meta name="${key}" content="${value}" />`)
+  return html`${tags}<link rel="image_src" href="${meta["og:image"]}" />
+  <link rel="canonical" href="${meta["og:url"]}" />`
 }
 
 export function Layout({

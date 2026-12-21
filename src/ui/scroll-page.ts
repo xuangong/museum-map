@@ -1,3 +1,4 @@
+import { collectionCover } from "./map-preview"
 // 寄 · the 手卷 page. A vertical scroll of paper between two rollers: 签条, 引首, 画心,
 // 题跋, 鉴藏印, 观款, 卷尾. All narration is rendered on the server (WeChat crawlers and
 // devices without WebGL read the whole thing); the client only replays the 画心.
@@ -232,7 +233,7 @@ export function ScrollPage(d: ScrollPageData): string {
 
   return Layout({
     title: b.title,
-    preview: { path: `/s/${d.id}`, description: b.colophon, type: "article" },
+    preview: { path: `/s/${d.id}`, description: b.colophon, image: collectionCover(b.visitedIds, d.museums), type: "article" },
     head,
     children: `
 <main class="juan juan-${b.kind}">

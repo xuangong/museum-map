@@ -1,3 +1,4 @@
+import { collectionCover } from "./map-preview"
 import type { MuseumListItem, DynastyFull } from "~/repo/types"
 import { Layout } from "./layout"
 import { icon } from "./icons"
@@ -145,7 +146,7 @@ export function ProfilePage(opts: {
       const m = museumById.get(v.museumId)
       if (!m) return ""
       const seal = m.seal ?? sealSpec(m.id, m.name, m.city)
-      return `<a class="seal-cell" href="${mapBase}#/m/${encodeURIComponent(m.id)}" title="${esc(m.name)}">
+      return `<a class="seal-cell" href="${mapBase}?view=m/${encodeURIComponent(m.id)}" title="${esc(m.name)}">
         <span class="seal-cell-art">${sealMarkup(seal)}</span>
         <span class="seal-cell-name">${esc(m.name)}</span>
         <span class="seal-cell-date">${esc(fmtDate(v.visitedAt))}</span>
@@ -185,7 +186,7 @@ export function ProfilePage(opts: {
                   <span class="dyn-note-count"><b>${count}</b> 枚相关馆印 · ${esc(fmtDate(r.generatedAt))}</span>
                 </div>
                 ${body}
-                <a class="dyn-note-go" href="${mapBase}#/d/${encodeURIComponent(d.id)}">${icon("layers", 14)}在时空里看这一层</a>
+                <a class="dyn-note-go" href="${mapBase}?view=d/${encodeURIComponent(d.id)}">${icon("layers", 14)}在时空里看这一层</a>
               </article>`
             })
             .join("")}
@@ -225,6 +226,7 @@ export function ProfilePage(opts: {
     title: `${displayName} 的集章册 · 中国博物馆地图`,
     preview: {
       path: `/u/${encodeURIComponent(handle)}`,
+      image: collectionCover(profile.visits.map(v => v.museumId), museums),
       description: `翻阅${displayName}的集章册，看看沿途收集的 ${visitCount} 枚馆印。`,
     },
     children: `<div class="page"><div class="page-inner">

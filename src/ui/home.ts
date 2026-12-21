@@ -1,3 +1,6 @@
+import { THREADS } from "~/data/threads"
+import { PLACE_LINEAGES } from "~/data/place-names"
+import { collectionCover, mapPreview, type Card } from "./map-preview"
 import type { MuseumListItem, DynastyFull } from "~/repo/types"
 import { Layout } from "./layout"
 import { Sidebar } from "./components/sidebar"
@@ -38,6 +41,8 @@ export interface ViewingProfile {
 }
 
 export interface HomeData {
+  view?: string
+  invitation?: boolean
   museums: MuseumListItem[]
   dynasties: DynastyFull[]
   googleEnabled?: boolean
@@ -49,8 +54,22 @@ export const SLOGAN = "用脚步，给历史谱曲。"
 const PITCH = "每一座走过的博物馆，都会成为时空地层里的一根琴弦，和二十个朝代的乐器一起奏成你自己的曲子。"
 
 export function HomePage(data: HomeData): string {
+  const profile = data.viewingProfile
+  const name = profile?.user.displayName?.trim() || profile?.user.handle
+  const base: Card = {
+    title: name ? `${name}的博物馆地图 · 中国博物馆地图` : "历史的音符 · 听得见的时空地图 | 中国博物馆地图",
+    ...(profile && profile.user.handle ? {
+      image: collectionCover(profile.visits.map(v => v.museumId), data.museums),
+      path: `/u/${encodeURIComponent(profile.user.handle)}/map`,
+      description: `${name}已收集 ${profile.visits.length} 枚馆印。沿着地图上的足迹，听博物馆与二十个朝代的乐器一起奏响。`,
+    } : { path: "/", description: SLOGAN + PITCH }),
+  }
+  const { view, invitation, ...payload } = data
+  const card = invitation && !view
+    ? { path: "/", title: "邀请你加入中国博物馆地图", description: "打开邀请，创建自己的集章册，记下走过的博物馆。" }
+    : mapPreview(view || "", base, data.museums, data.dynasties, THREADS, PLACE_LINEAGES)
   const bootstrap = JSON.stringify({
-    ...data,
+    ...payload, base,
     dynastyGeo: DYNASTY_GEO,
     crossings: computeCrossings(data.museums, data.dynasties),
     territoryUrl: TERRITORY_SRC,
@@ -64,14 +83,9 @@ export function HomePage(data: HomeData): string {
   })
     .replace(/</g, "\\u003c") // safe inline in <script>
     .replace(/-->/g, "--\\u003e")
-  const profile = data.viewingProfile
-  const name = profile?.user.displayName?.trim() || profile?.user.handle
   return Layout({
-    title: name ? `${name}的博物馆地图 · 中国博物馆地图` : "历史的音符 · 听得见的时空地图 | 中国博物馆地图",
-    preview: profile && profile.user.handle ? {
-      path: `/u/${encodeURIComponent(profile.user.handle)}/map`,
-      description: `${name}已收集 ${profile.visits.length} 枚馆印。沿着地图上的足迹，听博物馆与二十个朝代的乐器一起奏响。`,
-    } : { path: "/", description: SLOGAN + PITCH },
+    title: card.title,
+    preview: card,
     children: `
 <div class="app-shell" x-data="museumApp()" :class="xunjiImmersive() ? 'xj-imm' : ''" x-effect="xunjiImmSync(xunjiImmersive())">
   <template x-if="isReadOnly && viewingProfile">

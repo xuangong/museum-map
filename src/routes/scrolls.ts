@@ -10,7 +10,7 @@ import { cleanLine, cleanName } from "~/lib/sensitive"
 import { chinaNow } from "~/services/scroll-text"
 import { checkAndIncrement } from "~/lib/rateLimit"
 import { getClientIp } from "~/lib/getClientIp"
-import { buildScroll } from "~/services/scroll-narration"
+import { buildScroll, type ScrollPayload } from "~/services/scroll-narration"
 import { ScrollPage, LostPage } from "~/ui/scroll-page"
 
 interface Ctx { env: Env; body: any; set: any; params: Record<string, string>; request: Request; user: UserRow | null }
@@ -32,20 +32,21 @@ export const scrollsRoute = new Elysia()
     const ip = getClientIp(c.request)
     const rate = await checkAndIncrement(c.env.RATE, "rate:scroll:" + ip + ":" + day(), 30, 86400)
     if (!rate.ok) { c.set.status = 429; return { error: "今日封卷已多，明日再寄" } }
-    const [museums, dynasties] = await Promise.all([new MuseumsRepo(c.env.DB).list(), kind === "tune" && b.era ? new DynastiesRepo(c.env.DB).listFull() : Promise.resolve([])])
+    const [museums, dynasties] = await Promise.all([new MuseumsRepo(c.env.DB).list(), new DynastiesRepo(c.env.DB).listFull()])
     const known = new Set(museums.map((m) => m.id))
     const raw: unknown[] = Array.isArray(b.visitedIds) ? b.visitedIds.slice(0, 400) : []
     const visitedIds = [...new Set(raw.map(String))].filter((id) => known.has(id))
     const u = c.user
     const name = cleanName(b.name, 12) || (u ? cleanName(u.display_name || u.handle, 12) : "") || "无名氏"
-    const payload: Record<string, unknown> = { name, line: cleanLine(b.line, 40), visitedIds, ...chinaNow() }
+    const payload: ScrollPayload = { name, line: cleanLine(b.line, 40), visitedIds, ...chinaNow() }
     if (kind === "tune") {
       payload.seed = seed
       payload.era = b.era && dynasties.some((d: any) => d.id === b.era) ? String(b.era) : null
     }
     if (kind === "seal") payload.achId = String(b.achId)
+    const { title, colophon } = buildScroll({ kind, payload }, { museums, dynasties: dynasties as any })
     const id = await new ScrollsRepo(c.env.DB).create({ kind, payload, userId: u ? u.id : null })
-    return { id, url: "/s/" + id }
+    return { id, url: "/s/" + id, title, description: colophon }
   })
   .get("/s/:id", async (ctx) => {
     const c = ctx as unknown as Ctx
@@ -54,7 +55,7 @@ export const scrollsRoute = new Elysia()
     const id = String(c.params.id || "")
     const row = ID_RE.test(id) ? await repo.get(id) : null
     if (!row) return new Response(LostPage(), { status: 404, headers: html })
-    const [museums, dynasties, guan] = await Promise.all([new MuseumsRepo(c.env.DB).list(), new DynastiesRepo(c.env.DB).listFull(), repo.listGuan(id, 30)])
+    const [museums, dynasties, guan] = await Promise.all([new MuseumsRepo(c.env.DB).list(true), new DynastiesRepo(c.env.DB).listFull(), repo.listGuan(id, 30)])
     const built = buildScroll({ kind: row.kind, payload: row.payload }, { museums, dynasties: dynasties as any })
     return new Response(ScrollPage({ id, built, guan, museums, dynasties }), { headers: { ...html, "cache-control": "no-cache" } })
   })

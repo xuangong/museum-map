@@ -5,6 +5,7 @@ export interface MuseumListItem {
   lng: number
   level: string | null
   tiers: string[]
+  coverSrc?: string
   corePeriod: string | null
   dynastyCoverage: string | null
   /** City derived from the address — trip planning groups by it. */

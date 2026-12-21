@@ -50,16 +50,19 @@ function asArr<T = any>(v: unknown): T[] {
 export class MuseumsRepo {
   constructor(private db: D1Database) {}
 
-  async list(): Promise<MuseumListItem[]> {
+  async list(withCovers = false): Promise<MuseumListItem[]> {
     await this.db.prepare("PRAGMA foreign_keys = ON").run()
+    const cover = withCovers ? `, (SELECT image_url FROM museum_artifacts
+      WHERE museum_id = museums.id AND image_url LIKE '/img/%' ORDER BY order_index LIMIT 1) AS hero` : ""
     const { results } = await this.db
       .prepare(
         `SELECT id, name, lat, lng, level, location,
-                core_period AS corePeriod, dynasty_coverage AS dynastyCoverage
+                core_period AS corePeriod, dynasty_coverage AS dynastyCoverage${cover}
            FROM museums ORDER BY id`,
       )
-      .all<Omit<MuseumListItem, "tiers" | "city" | "province" | "seal"> & { location: string | null }>()
-    return results.map(({ location, ...r }) => {
+      .all<Omit<MuseumListItem, "tiers" | "city" | "province" | "seal"> & { location: string | null; hero?: string }>()
+    return results.map(({ location, hero, ...r }) => {
+      if (hero && /^\/img\/[a-z0-9._-]{1,122}\.(?:jpe?g|webp|png)$/i.test(hero)) r.coverSrc = hero
       const city = deriveCity(location)
       return { ...r, tiers: normalizeLevel(r.level), city, province: deriveProvince(location), seal: sealSpec(r.id, r.name, city) }
     })

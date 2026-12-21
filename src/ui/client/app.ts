@@ -1,6 +1,7 @@
 import { iconTable } from "../icons"
 import { COLLECTOR_RANKS } from "~/services/museum-meta"
-import { THEME_BAR } from "../layout"
+import { mapPreview } from "../map-preview"
+import { THEME_BAR, previewMeta, ORIGIN, DEFAULT_COVER } from "../layout"
 
 // 展厅灯光 — the halls a visitor can choose. 'auto' follows the system (light → 宣纸, dark → 夜展).
 const THEMES = [
@@ -11,6 +12,9 @@ const THEMES = [
 ]
 
 export const APP_SCRIPT = `
+var mapCard = ${mapPreview.toString()};
+var cardMeta = ${previewMeta.toString()};
+var publicOrigin = ${JSON.stringify(ORIGIN)}, defaultCover = ${JSON.stringify(DEFAULT_COVER)};
 var ICONS = ${JSON.stringify(iconTable(16))};
 var RANKS = ${JSON.stringify(COLLECTOR_RANKS)};
 var THEMES = ${JSON.stringify(THEMES)};
@@ -118,7 +122,7 @@ window.museumApp = function() {
     ach: { stored: {}, queue: [], sheetId: null, ready: false },
     toast: '',
     _toastTimer: null,
-    _suppressHashChange: false,
+    _navigation: 0,
     _scrollByHash: {},
     // 时空 (3D strata) or 地图 (2D map) — the time axis and the place axis.
     view: 'strata',
@@ -155,6 +159,7 @@ window.museumApp = function() {
       var bs = document.getElementById('bootstrap-data');
       if (!bs) { console.error('bootstrap-data missing'); return; }
       var data = JSON.parse(bs.textContent);
+      this._baseCard = data.base;
       this.museums = data.museums;
       this.dynasties = data.dynasties;
       this.dynastyGeo = data.dynastyGeo || {};
@@ -256,7 +261,8 @@ window.museumApp = function() {
         if (!self.isReadOnly) self.gateResume();
       });
 
-      window.addEventListener('hashchange', function(){ self.applyHashRoute(); });
+      window.addEventListener('popstate', function(){ self.applyHashRoute(); });
+      window.addEventListener('hashchange', function(){ if (location.hash) self.applyHashRoute(); });
       // The guide coming up from its bar (title tap, sheet tap, drag) makes 脚下千年 step aside too.
       var guideUp = function(){ if (self.chat.open && !self.chat.mini) self.tuckHere(); };
       this.$watch('chat.open', guideUp);
@@ -842,31 +848,35 @@ window.museumApp = function() {
     ji: { open: false, kind: '', extra: null, name: '', line: '', busy: false, url: '' },
     gate: { open: false, museumId: '' },
     jiOpen(kind, extra) {
+      this._sealRequest = (this._sealRequest || 0) + 1;
       this.ji.kind = kind; this.ji.extra = extra || null; this.ji.url = ''; this.ji.busy = false;
       if (!this.ji.name) this.ji.name = (this.me && (this.me.displayName || this.me.handle)) || '';
       try { if (!this.ji.name) this.ji.name = localStorage.getItem('mmJiName') || ''; } catch (_) {}
       this.ji.open = true;
     },
-    jiClose() { this.ji.open = false; },
+    jiClose() { this._sealRequest++; this.ji.open = false; },
     jiTitle() { return { tune: '寄此曲', voyage: '寄此行', seal: '寄此印', scroll: '寄一卷' }[this.ji.kind] || '寄'; },
     async jiSeal() {
       if (this.ji.busy) return;
+      var request = this._sealRequest;
       this.ji.busy = true;
       try {
         var body = Object.assign({ kind: this.ji.kind, name: this.ji.name, line: this.ji.line, visitedIds: this.visits.ids.slice() }, this.ji.extra || {});
         var r = await fetch('/api/scrolls', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
         var j = await r.json();
+        if (request !== this._sealRequest || !this.ji.open) return;
         if (!r.ok) { this.flashToast(j.error || '封卷未成，稍后再试'); return; }
         try { localStorage.setItem('mmJiName', this.ji.name || ''); } catch (_) {}
+        this.ji.title = j.title; this.ji.description = j.description;
         this.ji.url = location.origin + j.url;
         await this.jiSend();
       } catch (_) { this.flashToast('封卷未成，稍后再试'); }
-      finally { this.ji.busy = false; }
+      finally { if (request === this._sealRequest) this.ji.busy = false; }
     },
     async jiSend() {
       var url = this.ji.url; if (!url) return;
       var inApp = /MicroMessenger|HarmonyOS|HuaweiBrowser/i.test(navigator.userAgent);
-      if (!inApp && navigator.share) { try { await navigator.share({ title: this.jiTitle(), url: url }); this.ji.open = false; return; } catch (_) {} }
+      if (!inApp && navigator.share) { try { await navigator.share({ title: this.ji.title, text: this.ji.description, url: url }); this.ji.open = false; return; } catch (_) {} }
       try { await navigator.clipboard.writeText(url); this.flashToast('卷已封好，寄去吧'); }
       catch (_) { prompt('卷已封好，复制下面的地址寄去：', url); }
     },
@@ -911,13 +921,14 @@ window.museumApp = function() {
       });
     },
 
-    setView(v) {
+    setView(v, switchingObject) {
+      if (!switchingObject) this._navigation++;
       if (v === 'strata' && !this._strataOk) { this.flashToast('当前设备不支持 3D 视图'); v = 'map'; }
       if (this.view === 'xunji' && v !== 'xunji') {
         this.xunji.replaying = false;
         this.xunjiPause(); this.xunjiStopListen();
         if (window.MuseumMap) { window.MuseumMap.setThreadMode(false); if (this.tripMode && window.MuseumMap.onMapClick) window.MuseumMap.onMapClick(this.tripMapClick.bind(this)); }
-        if (/^#\\/x\\//.test(location.hash || '')) this.setHashRoute(null);
+        this.closeThread(switchingObject);
       }
       this.view = v;
       try { window.localStorage.setItem('mmView', v === 'xunji' ? 'map' : v); } catch(_) {}
@@ -930,6 +941,7 @@ window.museumApp = function() {
         }, 60);
       }
       if (v === 'xunji') {
+        if (!switchingObject && (this.drawer.open || this.here.open)) this.setHashRoute(null);
         var me = this;
         if (this.tocOpen) this.tocOpen = false;
         if (this.drawer.open) this.hideDrawer();
@@ -1579,7 +1591,7 @@ window.museumApp = function() {
     /** Seed the guide with a question and send it. */
     askGuide(text) {
       this.tocOpen = false;
-      this.drawer.open = false;
+      if (this.drawer.open) this.closeDrawer();
       this.chat.open = true; this.chat.mini = false;
       this.tuckHere();
       this.chat.input = text;
@@ -2067,9 +2079,11 @@ window.museumApp = function() {
     async openThread(id, stop, opts) {
       this.xunji.replaying = false; this.xunji.ledeOpen = false;
       opts = opts || {};
+      var seq = ++this._navigation;
       await this.loadThreads();
+      if (seq !== this._navigation) return;
       var t = this.threadById(id); if (!t) { this.flashToast('没找到这条线索'); return; }
-      if (this.view !== 'xunji') this.setView('xunji');
+      if (this.view !== 'xunji') this.setView('xunji', true);
       if (this.drawer.open) this.hideDrawer();
       this.dismissHere();
       this.tocOpen = false;
@@ -2086,6 +2100,11 @@ window.museumApp = function() {
       this._xjTrip = window.ThreadCore.toTrip(t);
       this.xunjiSegReset();
       this.xunjiMeasure();
+      if (opts.replay) {
+        this.xunji.reading = false;
+        this.xunjiGo(this.xunji.i);
+        return;
+      }
       if (paged) {
         var pme = this, pk0 = 0, L = this._xjPg.list;
         if (opts.page != null && isFinite(opts.page)) pk0 = Math.max(0, Math.min(L.length - 1, opts.page));
@@ -2093,14 +2112,14 @@ window.museumApp = function() {
         this.xunji.playing = false;
         this.xunji.page = pk0;
         if (opts.play && window.EraSynth) window.EraSynth.note(t.era, (this._xjNotes || [])[0]);
-        this.$nextTick(function(){ setTimeout(function(){ pme.xunjiPageTo(pk0, false, 0, true); pme.xunjiDrawPage(true); pme.xunjiFitSpread(); pme.xunjiMoreUpdate(); }, 0); });
+        this.$nextTick(function(){ setTimeout(function(){ if (pme._navigation !== seq) return; pme.xunjiPageTo(pk0, false, 0, true); pme.xunjiDrawPage(true); pme.xunjiFitSpread(); pme.xunjiMoreUpdate(); }, 0); });
       } else if (this.xunji.reading) {
         var me = this, i0 = this.xunji.i;
         this.xunji.playing = false;
         if (opts.play && window.EraSynth) window.EraSynth.note(t.era, (this._xjNotes || [])[0]);
         this.$nextTick(function(){ setTimeout(function(){ var mg = document.querySelector('.xj-mag'); if (mg) mg.scrollTop = 0; me.xunji.act = -1; me.xunjiDrawAct(); me.xunjiScrollToStop(i0); }, 0); });
       } else if (opts.play) this.xunjiPlay(); else { this.xunji.playing = false; this.xunjiShow(false); }
-      if (!opts.fromHash) this.setHashRoute({ kind: 'thread', id: t.id + (paged ? (this.xunji.page ? '/p' + (this.xunji.page + 1) : '') : (this.xunji.i ? '/' + (this.xunji.i + 1) : '')) });
+      this.setHashRoute({ kind: 'thread', id: t.id + (paged ? (this.xunji.page ? '/p' + (this.xunji.page + 1) : '') : (this.xunji.i ? '/' + (this.xunji.i + 1) : '')) });
     },
     /** Draw + fly to the current stop; sound = play its note. */
     xunjiShow(sound) {
@@ -2125,6 +2144,7 @@ window.museumApp = function() {
     xunjiPlay() {
       var t = this.xunji.thread; if (!t) return;
       if (this.xunji.ended) { this.xunji.ended = false; this.xunji.i = 0; }
+      if (!this.xunji.reading) this.setHashRoute({ kind: 'thread', id: t.id + '/s' + (this.xunji.i + 1) });
       this.xunji.playing = true; this.xunji.replaying = true;
       this.xunjiShow(true);
       this.xunjiSchedule();
@@ -2137,7 +2157,7 @@ window.museumApp = function() {
         if (self.xunji.i >= self.xunji.thread.stops.length - 1) { self.xunjiEnd(); return; }
         self.xunji.i++;
         self.xunjiShow(true);
-        self.setHashRoute({ kind: 'thread', id: self.xunji.thread.id + '/' + (self.xunji.i + 1) });
+        self.setHashRoute({ kind: 'thread', id: self.xunji.thread.id + '/s' + (self.xunji.i + 1) });
         self.xunjiSchedule();
       }, this.xunjiDwell());
     },
@@ -2150,7 +2170,7 @@ window.museumApp = function() {
       this.xunji.ended = false;
       this.xunji.i = Math.max(0, k);
       this.xunjiShow(true);
-      this.setHashRoute({ kind: 'thread', id: t.id + (this.xunji.i ? '/' + (this.xunji.i + 1) : '') });
+      this.setHashRoute({ kind: 'thread', id: t.id + '/s' + (this.xunji.i + 1) });
     },
     xunjiEnd() {
       this.xunji.replaying = false;
@@ -2164,13 +2184,14 @@ window.museumApp = function() {
       var self = this;   // frame after the end card has laid out, so the padding measures it
       this.$nextTick(function(){ if (self.xunji.thread === t && self.xunji.ended) { window.MuseumMap.fitThread(t.stops, self.xunjiPad()); self.xunjiSegDraw(); } });
     },
-    closeThread() {
+    closeThread(switchingObject) {
+      this._navigation++;
       this.xunji.replaying = false;
       if (window.MuseumMap && window.MuseumMap.stopLeg) window.MuseumMap.stopLeg();
       this.xunjiStopTimer(); this.xunjiStopListen();
       this.xunji.thread = null; this.xunji.playing = false; this.xunji.ended = false; this.xunji.reading = false; this.xunji.paged = false; this.xunji.deskOn = false; this.xunji.page = 0; this._xjPg = null; this.xunji.act = -1; this.xunji.sheetH = 0; this._xjTrip = null;
       if (window.MuseumMap) window.MuseumMap.clearThread();
-      if (/^#\\/x\\//.test(location.hash || '')) this.setHashRoute(null);
+      if (!switchingObject && this.routeView().startsWith('x/')) this.setHashRoute(null);
     },
     xunjiRecordingName() {
       var t = this.xunji.thread, rec = t && t.recording && this._recordings ? this._recordings[t.recording] : null;
@@ -2187,11 +2208,12 @@ window.museumApp = function() {
       if (!ok) { this.xunji.listening = false; this.flashToast('这段录音没能取来，稍后再试'); }
     },
     xunjiStopListen() { if (window.EraSynth) window.EraSynth.stopRecording(); this.xunji.listening = false; },
-    async shareThread() {
+    shareThread() {
       var t = this.xunji.thread; if (!t) return;
-      var url = location.origin + location.pathname + '#/x/' + t.id;
-      try { if (navigator.share) { await navigator.share({ title: '循迹 · ' + t.title, text: t.intro, url: url }); return; } } catch (_) {}
-      try { await navigator.clipboard.writeText(url); this.flashToast('已备好，寄给友人吧'); } catch (_) { prompt('复制下面的地址寄给友人：', url); }
+      var view = 'x/' + t.id;
+      if (!this.xunji.reading) view += '/s' + (this.xunji.i + 1);
+      else if (this.xunji.paged && this.xunji.page) view += '/p' + (this.xunji.page + 1);
+      return this.sendCard(this.cardFor(view));
     },
     recordingSrc(key) { var r = this._recordings && this._recordings[key]; return r ? r.src : null; },
 
@@ -2406,9 +2428,10 @@ window.museumApp = function() {
     },
     /** Read the land at a WGS-84 point. opts.fromHash: don't touch the URL. */
     async openHere(lat, lng, opts) {
+      this._navigation++;
       opts = opts || {};
       if (!window.HereCore || lat == null || lng == null) return;
-      if (this.view === 'xunji') this.setView('map');
+      if (this.view === 'xunji') this.setView('map', true);
       if (this.chat && this.chat.open) this.chat.mini = true;
       if (this.drawer.open) this.hideDrawer();   // the #/h/ route replaces it, so leave the URL alone
       this.here.result = null;
@@ -2417,12 +2440,13 @@ window.museumApp = function() {
       this.hereClickBind(true);
       this.loadThreads();
       if (window.MuseumMap && window.MuseumMap.setHere) window.MuseumMap.setHere(lat, lng, window.HereCore.R_EVENT);
+      this.setHereHash(lat, lng);
       var lineages = await this.loadLineages();
       var cur = this.here.point;
       if (!this.here.open || !cur || cur.lat !== lat || cur.lng !== lng) return;   // a newer press won the race
       this.here.result = window.HereCore.read({ lat: lat, lng: lng }, { dynasties: this.dynasties, museums: this.museums, lineages: lineages });
       this.here.loading = false;
-      if (!opts.fromHash) this.setHereHash(lat, lng);
+      this.setHereHash(lat, lng);
     },
     /** The guide is opening: the land-reading sheet steps aside (bar on phones, gone on desktop). */
     tuckHere() {
@@ -2438,7 +2462,7 @@ window.museumApp = function() {
     },
     closeHere() {
       this.dismissHere();
-      if (/^#\\/h\\//.test(location.hash || '')) this.setHashRoute(null);
+      if (this.routeView().startsWith('h/')) this.setHashRoute(null);
     },
     setHereHash(lat, lng) {
       this.setHashRoute({ kind: 'here', id: lat.toFixed(4) + ',' + lng.toFixed(4) });
@@ -2521,12 +2545,9 @@ window.museumApp = function() {
       this.openHere(n.event.lat, n.event.lng);
       if (window.MuseumMap && window.MuseumMap.focusPoint) window.MuseumMap.focusPoint(n.event.lat, n.event.lng, 8);
     },
-    async shareHere() {
-      var p = this.here.point; if (!p) return;
-      var url = location.origin + location.pathname + '#/h/' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
-      var title = '脚下千年 · ' + (window.HereCore.headline(this.here.result) || (this.here.result && this.here.result.city && this.here.result.city.name) || '这片土地');
-      try { if (navigator.share) { await navigator.share({ title: title, url: url }); return; } } catch (_) {}
-      try { await navigator.clipboard.writeText(url); this.flashToast('已备好，寄给友人吧'); } catch (_) { prompt('复制下面的地址寄给友人：', url); }
+    shareHere() {
+      var p = this.here.point; if (!p || this.here.loading) return;
+      return this.sendCard(this.cardFor('h/' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4)));
     },
     hereAtMe() {
       var self = this;
@@ -3429,7 +3450,10 @@ window.museumApp = function() {
     },
 
     openDynastyDrawer(d) {
-      if (this.view === 'xunji') this.setView('map');
+      this._navigation++;
+      this._openToken = (this._openToken || 0) + 1;
+      this.selectedMuseumId = null;
+      if (this.view === 'xunji') this.setView('map', true);
       this.dismissHere();
       // If name contains the period in parens (e.g. "两晋（公元265年—420年）"),
       // strip the parens portion from the title so subtitle shows the period.
@@ -3558,7 +3582,8 @@ window.museumApp = function() {
     },
 
     async openMuseum(id) {
-      if (this.view === 'xunji') this.setView('map');
+      this._navigation++;
+      if (this.view === 'xunji') this.setView('map', true);
       this.dismissHere();
       this.selectedMuseumId = id;
       this.tocOpen = false;
@@ -3629,37 +3654,37 @@ window.museumApp = function() {
       if (nav && this._syncTimeline) setTimeout(this._syncTimeline, 0);
     },
 
-    // ─── URL hash routing for shareable deep links ───
-    setHashRoute(route) {
-      // route: null | { kind: 'museum'|'dynasty', id: string }
-      var target = '';
-      if (route && route.id) {
-        var prefix = route.kind === 'dynasty' ? 'd' : route.kind === 'here' ? 'h' : route.kind === 'thread' ? 'x' : 'm';
-        target = '#/' + prefix + '/' + (route.kind === 'here' || route.kind === 'thread' ? route.id : encodeURIComponent(route.id));
+    // Old #/ links are accepted on entry. Only the query reaches a crawler.
+    routeView() {
+      if (location.hash.startsWith('#/')) {
+        try { return decodeURIComponent(location.hash.slice(2)); } catch (_) { return ''; }
       }
-      if (location.hash === target) return; // no-op, also avoids feedback loops from applyHashRoute
-      // Snapshot current drawer scroll BEFORE navigating away so we can restore on back.
-      this._snapshotScroll(location.hash || '');
-      this._suppressHashChange = true;
-      try {
-        if (target) {
-          // Push a history entry tagged so closeDrawer can detect "this is ours".
-          // Using replaceState first to anchor the pre-route state with no marker,
-          // then pushState the new route. But to keep behavior simple and avoid
-          // breaking initial hash-deep-link, only push when there is no existing route.
-          var hadOurRoute = !!(history.state && history.state.kind === 'mm-route');
-          if (hadOurRoute) {
-            // Replace so we don't keep stacking entries when navigating dynasty→dynasty.
-            history.replaceState({ kind: 'mm-route' }, '', target);
-          } else {
-            history.pushState({ kind: 'mm-route' }, '', target);
-          }
-        } else if (location.hash) {
-          history.pushState(null, '', location.pathname + location.search);
-        }
-      } catch(_) {}
-      var self = this;
-      setTimeout(function(){ self._suppressHashChange = false; }, 0);
+      return new URL(location.href).searchParams.get('view') || '';
+    },
+    cardFor(view) {
+      return mapCard(view, this._baseCard, this.museums, this.dynasties, this.xunji.list || [], this._lineages || []);
+    },
+    setHashRoute(route, restore) {
+      var prefix = route && { dynasty: 'd', here: 'h', thread: 'x', museum: 'm' }[route.kind];
+      var view = prefix ? prefix + '/' + route.id : '';
+      var card = this.cardFor(view), old = this.routeView();
+      document.title = card.title;
+      var meta = cardMeta(card, publicOrigin, defaultCover);
+      Object.keys(meta).forEach(function(key) {
+        var attr = key.startsWith('og:') ? 'property' : 'name';
+        var el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+        if (meta[key] == null) { if (el) el.remove(); return; }
+        if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+        el.content = meta[key];
+      });
+      document.querySelector('link[rel=image_src]').href = meta['og:image'];
+      document.querySelector('link[rel=canonical]').href = meta['og:url'];
+      if (location.pathname + location.search + location.hash === card.path) return;
+      this._snapshotScroll('#/' + old);
+      // Preserve back/forward between objects, without stacking every page turn.
+      var sameBook = view.startsWith('x/') && old.split('/').slice(0, 2).join('/') === view.split('/').slice(0, 2).join('/');
+      var replace = restore || old === view || sameBook || !!location.hash || (old.startsWith('h/') && view.startsWith('h/') && this.cardFor(old).path === card.path);
+      history[replace ? 'replaceState' : 'pushState'](null, '', card.path);
     },
 
     _snapshotScroll(hash) {
@@ -3890,63 +3915,44 @@ window.museumApp = function() {
       setTimeout(finish, 400);
     },
 
-    applyHashRoute() {
-      if (this._suppressHashChange) return;
-      var h = location.hash || '';
-      var hm = h.match(/^#\\/h\\/(-?[\\d.]+),(-?[\\d.]+)$/);
-      if (hm) { this.openHere(Number(hm[1]), Number(hm[2]), { fromHash: true }); return; }
-      if (this.here.open && !/^#\\/h\\//.test(h)) this.dismissHere();
-      var xm = h.match(/^#\\/x\\/([a-z0-9-]+)(?:\\/(p?)(\\d+))?$/);
-      if (xm) { this.openThread(xm[1], xm[3] && !xm[2] ? Number(xm[3]) - 1 : 0, { fromHash: true, atStop: !!(xm[3] && !xm[2]), page: xm[3] && xm[2] ? Number(xm[3]) - 1 : null }); return; }
-      if (this.xunji.thread && !/^#\\/x\\//.test(h)) { this.xunjiPause(); }
-      var m = h.match(/^#\\/(d|m)\\/(.+)$/);
-      if (!m) {
-        if (this.drawer.open) {
-          this.drawer.open = false;
-          this.selectedMuseumId = null;
-        }
+    async applyHashRoute() {
+      var seq = ++this._navigation, view = this.routeView();
+      var parts = view.split('/'), id = parts[1], pos = parts[2] || '';
+      if (parts[0] === 'x') await this.loadThreads();
+      if (seq !== this._navigation) return;
+      if (!view || this.cardFor(view).path === this._baseCard.path) {
+        if (this.here.open) this.dismissHere();
+        if (this.xunji.thread) this.closeThread(true);
+        if (this.drawer.open) this.hideDrawer();
+        this.setHashRoute(null, true);
         return;
       }
-      var kind = m[1], id = decodeURIComponent(m[2]);
-      var self = this;
-      if (kind === 'd') {
-        var dyn = this.dynasties.find(function(x){ return x.id === id; });
-        if (dyn) {
-          this.selectDynasty(id);
-          this._restoreScroll(h);
-        }
-      } else if (kind === 'm') {
-        this.openMuseum(id).then(function(){ self._restoreScroll(h); });
+      if (parts[0] === 'h') {
+        var point = id.split(',');
+        return this.openHere(Number(point[0]), Number(point[1]));
       }
+      if (parts[0] === 'x') {
+        if (pos.startsWith('s')) return this.openThread(id, Number(pos.slice(1)) - 1, { replay: true });
+        var page = pos.startsWith('p');
+        return this.openThread(id, pos && !page ? Number(pos) - 1 : 0, { atStop: !!pos && !page, page: page ? Number(pos.slice(1)) - 1 : null });
+      }
+      if (parts[0] === 'd') this.selectDynasty(id);
+      else await this.openMuseum(id);
+      if (view === this.routeView()) this._restoreScroll('#/' + view);
     },
 
-    async shareCurrent() {
+    async sendCard(card) {
+      var url = location.origin + card.path;
+      try {
+        if (navigator.share) { await navigator.share({ title: card.title, text: card.description, url: url }); return; }
+      } catch (_) {}
+      try { await navigator.clipboard.writeText(url); this.flashToast('已备好，寄给友人吧'); }
+      catch (_) { prompt('复制下面的地址寄给友人：', url); }
+    },
+    shareCurrent() {
       if (!this.drawer.open) return;
-      var route, title, desc;
-      if (this.drawer.kind === 'dynasty' && this.drawer.dynastyId) {
-        route = { kind: 'dynasty', id: this.drawer.dynastyId };
-        title = '中國博物館地圖 · ' + this.drawer.title;
-        desc = '看看 ' + this.drawer.title + ' 朝代的相关博物馆';
-      } else if (this.drawer.kind === 'museum' && this.selectedMuseumId) {
-        route = { kind: 'museum', id: this.selectedMuseumId };
-        title = '中國博物館地圖 · ' + this.drawer.title;
-        desc = this.drawer.title + (this.drawer.subtitle ? ' · ' + this.drawer.subtitle : '');
-      } else {
-        return;
-      }
-      var url = location.origin + location.pathname + '#/' + (route.kind === 'dynasty' ? 'd' : 'm') + '/' + encodeURIComponent(route.id);
-      try {
-        if (navigator.share) {
-          await navigator.share({ title: title, text: desc, url: url });
-          return;
-        }
-      } catch(_) {}
-      try {
-        await navigator.clipboard.writeText(url);
-        this.flashToast('已备好，寄给友人吧');
-      } catch(_) {
-        prompt('复制下面的地址寄给友人：', url);
-      }
+      var view = this.drawer.kind === 'dynasty' ? 'd/' + this.drawer.dynastyId : 'm/' + this.selectedMuseumId;
+      return this.sendCard(this.cardFor(view));
     },
 
     flashToast(msg, ms) {
@@ -4726,7 +4732,7 @@ window.museumApp = function() {
         + '<div style="font-family:\\'JetBrains Mono\\',monospace;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:#7a7268;margin-bottom:8px;">Index · 已访博物馆</div>'
         + '<div>' + cards + '</div>'
         + (function(){
-            var shareUrl = location.origin + location.pathname;
+            var shareUrl = location.origin + self.footprintPath();
             var qrDataUrl = self.makeQrDataUrl(shareUrl);
             return '<div style="margin-top:32px;padding-top:18px;border-top:0.5px solid #d8cfbb;display:flex;align-items:center;gap:18px;">'
               + (qrDataUrl ? '<img src="' + qrDataUrl + '" alt="QR" style="width:88px;height:88px;display:block;flex-shrink:0;image-rendering:pixelated;"/>' : '')
@@ -4752,7 +4758,7 @@ window.museumApp = function() {
       this.visits.chatDirty = false;
       // Close other overlays so the chat panel isn't covered
       this.tocOpen = false;
-      this.drawer.open = false;
+      if (this.drawer.open) this.closeDrawer();
       this.chat.open = true; this.chat.mini = false;
       this.tuckHere();
       this.chat.input = '';
@@ -4894,7 +4900,7 @@ window.museumApp = function() {
         ? '<div style="margin:24px 0 28px;border:0.5px solid #d8cfbb;background:#fff;"><img src="' + mapDataUrl + '" style="display:block;width:100%;height:auto;"/></div>'
         : '';
 
-      var shareUrl = location.origin + location.pathname + '#/d/' + encodeURIComponent(dynasty.id);
+      var shareUrl = location.origin + this.footprintPath() + '?view=d/' + encodeURIComponent(dynasty.id);
       var qrDataUrl = this.makeQrDataUrl(shareUrl);
 
       return ''
@@ -4921,6 +4927,11 @@ window.museumApp = function() {
     },
 
     /** Generate a QR data URL using qrcode-generator. Returns '' on failure. */
+    footprintPath() {
+      if (this.isReadOnly) return this._baseCard.path;
+      // A private export never adds an unlisted account to a public QR code.
+      return this.me && this.me.handle && this.me.showOnPlaza ? '/u/' + encodeURIComponent(this.me.handle) + '/map' : '/';
+    },
     makeQrDataUrl(text) {
       try {
         if (typeof window.qrcode !== 'function') return '';

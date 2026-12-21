@@ -39,7 +39,7 @@ async function loadProfile(env: Env, handle: string) {
       displayName: u.display_name,
       // do not leak email
     },
-    visits: items.map((r) => ({ museumId: r.museum_id, visitedAt: r.visited_at, note: r.note })),
+    visits: items.map((r) => ({ museumId: r.museum_id, visitedAt: r.visited_at, note: null })),
     review: review ? { summary: review.summary, count: review.visit_count, generatedAt: review.generated_at } : null,
     dynastyReviews: dynastyRows.map((r) => ({
       dynastyId: r.dynasty_id,
@@ -65,7 +65,7 @@ export const profileRoute = new Elysia()
     }
     const museumsRepo = new MuseumsRepo(env.DB)
     const dynastiesRepo = new DynastiesRepo(env.DB)
-    const [museums, dynasties] = await Promise.all([museumsRepo.list(), dynastiesRepo.listFull()])
+    const [museums, dynasties] = await Promise.all([museumsRepo.list(true), dynastiesRepo.listFull()])
     const selfUser = c.user ? { handle: c.user.handle, displayName: c.user.display_name } : null
     return new Response(
       ProfilePage({ profile, museums, dynasties, selfUser }),
@@ -85,11 +85,11 @@ export const profileRoute = new Elysia()
     }
     const museumsRepo = new MuseumsRepo(env.DB)
     const dynastiesRepo = new DynastiesRepo(env.DB)
-    const [museumsRaw, dynasties] = await Promise.all([museumsRepo.list(), dynastiesRepo.listFull()])
+    const [museumsRaw, dynasties] = await Promise.all([museumsRepo.list(true), dynastiesRepo.listFull()])
     const museums = annotateAll(museumsRaw)
     const googleEnabled = !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.OAUTH_REDIRECT_URI)
     return new Response(
-      HomePage({ museums, dynasties, googleEnabled, viewingProfile: profile }),
+      HomePage({ view: new URL(ctx.request.url).searchParams.get("view") || "", museums, dynasties, googleEnabled, viewingProfile: profile }),
       { headers: { "content-type": "text/html; charset=utf-8" } },
     )
   })

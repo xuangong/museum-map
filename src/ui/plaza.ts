@@ -92,8 +92,8 @@ export function PlazaPage(opts: {
   </div>`
 
   return Layout({
-    title: "广场 · 中国博物馆地图",
-    preview: { path: "/plaza", description: "翻阅大家的集章册，发现下一座想去的博物馆。" },
+    title: `广场 · ${{ visits: "集印最多", recent: "最近活跃", newest: "新加入" }[sort]} · 第${page}页`,
+    preview: { path: page === 1 && sort === "visits" ? "/plaza" : `/plaza?sort=${sort}&page=${page}`, description: `翻阅 ${total} 位同好的集章册，发现下一座想去的博物馆。` },
     children: `<div class="page"><div class="page-inner">
       ${PageTop(`<a class="btn btn-ghost" href="/">${icon("layers", 15)}回到时空</a>`)}
 
