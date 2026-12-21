@@ -29,19 +29,6 @@ export function Drawer(): string {
     </div>
   </div>
 
-  <template x-if="testingXia">
-    <section class="xia-share-test" @click.stop>
-      <strong>夏朝分享测试</strong> · 选一组，再点右上角分享
-      <div role="group" aria-label="分享参数">
-        <template x-for="(label, i) in ['① 原摘要', '② 短摘要', '③ 仅标题和链接']">
-          <button type="button" class="btn" :class="shareTest.mode === i + 1 ? 'btn-seal' : 'btn-ghost'"
-            :aria-pressed="shareTest.mode === i + 1" @click="shareTest.mode = i + 1" x-text="label"></button>
-        </template>
-      </div>
-      <div role="status" x-text="shareTest.result || '尚未测试'"></div>
-      本机回调不代表已转发。看到选人页即可取消。
-    </section>
-  </template>
   <div x-show="drawer.loading" class="drawer-loading"><span class="spinner"></span>正在打开展柜…</div>
   <div x-show="drawer.error" class="drawer-error" x-cloak>没能打开 · <a href="#" @click.prevent="reloadDrawer()">重试</a></div>
 

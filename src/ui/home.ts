@@ -203,6 +203,16 @@ export function HomePage(data: HomeData): string {
       </div>
     </section>
   </div>
+  <div class="wechat-guide" x-show="wechatGuide" x-cloak role="status"
+       @click.stop="wechatGuide = false" @touchmove.prevent.stop>
+    <svg viewBox="0 0 130 99" aria-hidden="true" fill="currentColor">
+      <path d="M3 95C55 88 107 66 111 7C112 4 115 5 115 9C111 68 53 93 3 95Z"/>
+      <path d="M89 34Q101 13 112 4Q115 2 116 6Q119 21 127 33Q117 25 113 9Q102 19 89 34Z"/>
+      <path d="M45 88Q80 77 98 54Q83 76 45 88Z"/>
+    </svg>
+    <div>点击右上角<span>『···』</span></div>
+    <div>把这段历史分享给朋友</div>
+  </div>
   <div class="toast" x-show="toast" x-text="toast" x-transition.opacity x-cloak></div>
 </div>
 <!-- Hidden poster (off-screen) used for footprint long-screenshot export -->

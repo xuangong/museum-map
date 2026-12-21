@@ -100,10 +100,6 @@ window.museumApp = function() {
     ],
     currentDynastyId: null,
     selectedMuseumId: null,
-    shareTest: null,
-    get testingXia() {
-      return !!this.shareTest && this.drawer.kind === 'dynasty' && this.drawer.dynastyId === 'xia';
-    },
     drawer: { open: false, expanded: false, mini: false, scrolled: false, loading: false, error: false, title: '', subtitle: '', sections: [], _loadFn: null },
     chat: { open: false, mini: false, messages: [], input: '', loading: false, progress: '', fullscreen: false, palette: { open: false, query: '' } },
     ai: { model: '', effort: '', open: false },
@@ -124,6 +120,7 @@ window.museumApp = function() {
     isReadOnly: false,
     achCatalog: [],
     ach: { stored: {}, queue: [], sheetId: null, ready: false },
+    wechatGuide: false,
     toast: '',
     _toastTimer: null,
     _navigation: 0,
@@ -166,10 +163,6 @@ window.museumApp = function() {
     themes: THEMES,
 
     init() {
-      var entry = new URL(location.href);
-      if (entry.pathname === '/' && entry.searchParams.get('view') === 'd/xia' && entry.searchParams.get('wxcheck') === '1') {
-        this.shareTest = { mode: 1, attempt: 0, result: '' };
-      }
       var bs = document.getElementById('bootstrap-data');
       if (!bs) { console.error('bootstrap-data missing'); return; }
       var data = JSON.parse(bs.textContent);
@@ -276,13 +269,17 @@ window.museumApp = function() {
         if (!self.isReadOnly) self.gateResume();
       });
 
-      window.addEventListener('popstate', function(){ self.applyHashRoute(); });
+      window.addEventListener('popstate', function(){ self.wechatGuide = false; self.applyHashRoute(); });
       window.addEventListener('hashchange', function(){ if (location.hash) self.applyHashRoute(); });
       // The guide coming up from its bar (title tap, sheet tap, drag) makes 脚下千年 step aside too.
       var guideUp = function(){ if (self.chat.open && !self.chat.mini) self.tuckHere(); };
       this.$watch('chat.open', guideUp);
       this.$watch('chat.mini', guideUp);
       document.addEventListener('keydown', function(e){
+        if (self.wechatGuide) {
+          if (e.key === 'Escape') { self.wechatGuide = false; e.preventDefault(); e.stopImmediatePropagation(); }
+          return;
+        }
         var x = self.xunji;
         if (x.thread && self.view === 'xunji' && self.xunjiSubOn() && !e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === ' ')) {
           var tg0 = e.target, tn0 = tg0 && tg0.tagName;
@@ -3717,6 +3714,7 @@ window.museumApp = function() {
       document.querySelector('link[rel=image_src]').href = meta['og:image'];
       document.querySelector('link[rel=canonical]').href = meta['og:url'];
       if (location.pathname + location.search + location.hash === card.path) return;
+      this.wechatGuide = false;
       this._snapshotScroll('#/' + old);
       // Preserve back/forward between objects, without stacking every page turn.
       var sameBook = view.startsWith('x/') && old.split('/').slice(0, 2).join('/') === view.split('/').slice(0, 2).join('/');
@@ -3978,27 +3976,17 @@ window.museumApp = function() {
       if (view === this.routeView()) this._restoreScroll('#/' + view);
     },
 
-    async sendCard(card, test) {
+    async sendCard(card) {
       var url = location.origin + card.path;
-      var payload = { title: card.title, text: card.description, url: url };
-      if (test) {
-        var attempt = ++test.attempt, label = '第 ' + test.mode + ' 组 · ';
-        if (test.mode === 2) payload.text = '看看夏朝的相关博物馆';
-        if (test.mode === 3) delete payload.text;
-        test.result = label + (navigator.share ? '等待系统返回' : '当前环境不支持分享');
-        if (!navigator.share) return;
+      // WeChat's menu forwards the current page. Never suggest it for a different target.
+      if (this.mobileWechat && location.href === url) {
+        if (this.xunji.playing) this.xunjiPause();
+        this.wechatGuide = true;
+        return;
       }
       try {
-        if (navigator.share) {
-          await navigator.share(payload);
-          if (test && attempt === test.attempt) test.result = label + '系统已返回（resolved）';
-          return;
-        }
+        if (!this.mobileWechat && navigator.share) { await navigator.share({ title: card.title, text: card.description, url: url }); return; }
       } catch (err) {
-        if (test) {
-          if (attempt === test.attempt) test.result = label + (err && err.name || '分享异常');
-          return;
-        }
         if (err && err.name === 'AbortError') return;
         if (!confirm('分享未完成，要复制链接吗？')) return;
       }
@@ -4008,7 +3996,7 @@ window.museumApp = function() {
     shareCurrent() {
       if (!this.drawer.open) return;
       var view = this.drawer.kind === 'dynasty' ? 'd/' + this.drawer.dynastyId : 'm/' + this.selectedMuseumId;
-      return this.sendCard(this.cardFor(view), this.testingXia ? this.shareTest : null);
+      return this.sendCard(this.cardFor(view));
     },
 
     flashToast(msg, ms) {

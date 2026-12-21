@@ -758,10 +758,6 @@ body.toc-resizing, body.toc-resizing * { cursor: col-resize !important; user-sel
   overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
 .drawer.open { transform: translateX(0); }
-.xia-share-test { padding: 64px 12px 12px; font-size: 13px; text-align: center; line-height: 1.7; background: var(--seal-soft); }
-.xia-share-test [role=group] { display: flex; justify-content: center; gap: 6px; margin: 8px 0; }
-.xia-share-test .btn { padding: 0 8px; font-size: 13px; min-height: 40px; }
-.xia-share-test [role=status] { font-weight: 600; }
 .drawer-bar { position: sticky; top: 0; height: 0; z-index: 30; }
 .drawer-bar-inner {
   position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -1339,6 +1335,18 @@ body.chat-locked .chat-body { touch-action: pan-y; }
   25% { transform: rotate(-20deg); }
   75% { transform: rotate(20deg); }
 }
+
+/* ─── WeChat share guide ─── */
+.wechat-guide {
+  position: fixed; inset: 0; z-index: 11000; touch-action: none; user-select: none; cursor: pointer;
+  background: linear-gradient(rgba(19, 16, 13, .93), rgba(19, 16, 13, .72) 55%); color: #fff4dd;
+  padding: 2px max(12px, env(safe-area-inset-right)) 0 0;
+  font: 600 19px/1.85 var(--serif); letter-spacing: .08em; text-align: right;
+}
+.wechat-guide svg { display: block; width: 130px; margin: 0 0 4px auto; }
+.wechat-guide svg, .wechat-guide span { color: #f2d597; }
+.wechat-guide div { margin-right: 36px; }
+.wechat-guide span { font-family: Arial, sans-serif; letter-spacing: .12em; }
 
 /* ─── Toast ─── */
 .toast {
