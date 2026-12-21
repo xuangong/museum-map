@@ -69,7 +69,10 @@ it("serves crawler-ready public previews and an anonymous JPEG", async () => {
     const preview = async (route: string, canonical = route) => {
       const response = await get(route)
       expect(response.status).toBe(200)
-      const head = load((await response.text()).split("<script>")[0]!)
+      const html = await response.text()
+      if (route.startsWith("/s/")) expect(html).not.toMatch(/private@test|私密备注|SECRET|owner-uuid/)
+      const head = load(html.split("<script>")[0]!)
+      expect(head('[rel="canonical"]').attr("href")).toBe(origin + canonical)
       const og = (key: string) => head('[property="og:' + key + '"]').attr("content")
       expect(og("url")).toBe(origin + canonical)
       expect(head("title").text()).toBe(og("title")!)
@@ -123,18 +126,70 @@ it("serves crawler-ready public previews and an anonymous JPEG", async () => {
       expect(og("image:width")).toBeUndefined()
     }
     expect((await preview("/plaza?sort=recent&page=2"))("title")).toContain("最近活跃")
-    for (const kind of ["voyage", "tune", "seal", "scroll"]) {
+    const readScroll = async (url: string, key: string) => {
+      const og = await preview(url + "?invite=SECRET&from=friend", url)
+      expect(og("type")).toBe("article")
+      const src = og("image")!
+      const prefix = origin + "/assets/scrolls/" + key + "-"
+      expect(src).toStartWith(prefix)
+      expect(src.slice(prefix.length)).toMatch(/^[a-z0-9]+\.jpg$/)
+      expect(og("image:type")).toBe("image/jpeg")
+      const response = await get(src)
+      expect(response.status).toBe(200)
+      expect(response.headers.get("content-type")).toBe("image/jpeg")
+      expect(response.headers.get("cache-control")).toContain("immutable")
+      const jpeg = Buffer.from(await response.arrayBuffer())
+      expect(jpeg.readUInt16BE(0)).toBe(0xffd8)
+      const frame = jpeg.indexOf(Buffer.from([0xff, 0xc0]))
+      expect(frame).toBeGreaterThan(0)
+      const side = jpeg.readUInt16BE(frame + 5)
+      expect(side).toBeGreaterThanOrEqual(320)
+      expect(jpeg.readUInt16BE(frame + 7)).toBe(side)
+      expect(og("image:width")).toBe(String(side))
+      expect(og("image:height")).toBe(String(side))
+      return { og, jpeg }
+    }
+    const writeScroll = async (kind: string, key: string, visitedIds: string[], achId = "theme-shiku", era = "tang") => {
       const res = await app.handle(new Request("http://localhost/api/scrolls", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind, seed: 42, achId: "theme-shiku", visitedIds: ["demo"], name: "小明" }),
+        body: JSON.stringify({ kind, seed: 42, achId, era, visitedIds, name: "小明", line: "卷内题字" }),
       }))
       expect(res.status).toBe(200)
       const j = await res.json() as { url: string; title: string; description: string }
-      const saved = await preview(j.url)
-      expect(saved("title")).toBe(j.title)
-      expect(saved("description")).toBe(j.description)
-      expect(saved("image")).toBe(origin + "/img/demo.jpg")
+      const counted = kind === "voyage" || kind === "scroll"
+      const saved = await readScroll(j.url, counted ? key + "-" + Math.min(visitedIds.length, 3) : key)
+      expect(saved.og("title")).toBe(j.title)
+      expect(saved.og("description")).toBe(j.description)
+      expect(saved.og("image:alt")).not.toMatch(/小明|卷内题字/)
+      return saved
     }
+    await DB.exec("INSERT INTO museums(id,name,lat,lng) VALUES('blank','无图馆',31,111)")
+    await DB.exec("INSERT INTO dynasties(id,name,order_index) VALUES('song','宋朝',2)")
+    const images = new Set<string>()
+    for (const [kind, key] of Object.entries({ voyage: "voyage", tune: "tune-pipa", seal: "seal-theme-shiku", scroll: "scroll" })) {
+      const saved = await writeScroll(kind, key, ["demo"])
+      images.add(saved.jpeg.toString("base64"))
+      const blank = await writeScroll(kind, key, ["blank"])
+      expect(blank.og("image")).toBe(saved.og("image")!)
+      const empty = await writeScroll(kind, key, [])
+      if (kind === "voyage" || kind === "scroll") expect(empty.jpeg.equals(saved.jpeg)).toBe(false)
+    }
+    images.add((await writeScroll("tune", "tune-qin", ["demo"], undefined, "song")).jpeg.toString("base64"))
+    const other = await writeScroll("seal", "seal-theme-gudu", ["demo"], "theme-gudu")
+    expect(other.og("image:alt")).toContain("古都")
+    images.add(other.jpeg.toString("base64"))
+    expect(images.size).toBe(6)
+    await DB.prepare("INSERT INTO share_scrolls(id,kind,payload,user_id,created_at) VALUES('abcdefgh','tune',?,'owner-uuid',1)")
+      .bind(JSON.stringify({ name: "旧卷", visitedIds: ["retired"], seed: 42, ganzhi: "甲辰", term: "大雪" })).run()
+    expect((await readScroll("/s/abcdefgh", "tune")).og("title")).toContain("旧卷")
+    for (const path of ["/s/bad", "/s/zzzzzzzz"]) {
+      const missing = await get(path)
+      expect(missing.status).toBe(404)
+      const lost = load(await missing.text())
+      expect(lost("title").text()).toBe("此卷已佚")
+      expect(lost('[property="og:image"]').length).toBe(0)
+    }
+    expect((await get("/assets/scrolls/unknown.jpg")).status).toBe(404)
   } finally {
     await mf.dispose()
   }

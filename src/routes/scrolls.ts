@@ -55,7 +55,7 @@ export const scrollsRoute = new Elysia()
     const id = String(c.params.id || "")
     const row = ID_RE.test(id) ? await repo.get(id) : null
     if (!row) return new Response(LostPage(), { status: 404, headers: html })
-    const [museums, dynasties, guan] = await Promise.all([new MuseumsRepo(c.env.DB).list(true), new DynastiesRepo(c.env.DB).listFull(), repo.listGuan(id, 30)])
+    const [museums, dynasties, guan] = await Promise.all([new MuseumsRepo(c.env.DB).list(), new DynastiesRepo(c.env.DB).listFull(), repo.listGuan(id, 30)])
     const built = buildScroll({ kind: row.kind, payload: row.payload }, { museums, dynasties: dynasties as any })
     return new Response(ScrollPage({ id, built, guan, museums, dynasties }), { headers: { ...html, "cache-control": "no-cache" } })
   })

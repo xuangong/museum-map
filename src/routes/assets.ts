@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer"
+import scrollImages from "~/data/scroll-share.json"
 import bookImages from "~/data/book-share.json"
 import type { Cover } from "~/ui/map-preview"
 import { COVER_BASE64 } from "~/data/share"
@@ -49,7 +50,28 @@ for (const [id, { original, jpeg }] of Object.entries(bookImages)) {
   squares.set(key, { bytes: Buffer.from(jpeg, "base64"), link })
 }
 
+const scrollURLs = new Map<string, string>()
+const scrollJPEGs = new Map<string, string>()
+for (const [id, jpeg] of Object.entries(scrollImages)) {
+  const key = id + "-" + shortHash(jpeg) + ".jpg"
+  scrollURLs.set(id, "/assets/scrolls/" + key)
+  scrollJPEGs.set(key, jpeg)
+}
+
+export function scrollCover({ key, alt }: { key: string; alt: string }): Cover {
+  // New instruments and achievements may precede the next artwork export.
+  const kind = key.split("-")[0]!
+  const fallback = kind === "scroll" || kind === "voyage" ? kind + "-0" : kind
+  const src = scrollURLs.get(key) ?? scrollURLs.get(fallback)!
+  return { src, alt, w: 360, h: 360 }
+}
+
 export const assetsRoute = new Elysia()
+  .get("/assets/scrolls/:key", ({ params }) => {
+    const jpeg = scrollJPEGs.get(params.key)
+    if (!jpeg) return new Response("Not found", { status: 404 })
+    return new Response(Buffer.from(jpeg, "base64"), { headers: { "Content-Type": "image/jpeg", "Cache-Control": IMMUTABLE } })
+  })
   .get("/assets/books/:key", ({ params }) => {
     const square = squares.get(params.key)
     if (!square) return new Response("Not found", { status: 404 })

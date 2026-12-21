@@ -12,14 +12,14 @@ export function scrollArtwork(b: BuiltScroll) {
     case "tune": {
       // An unfocused performance may still have just one stamped layer.
       const layer = b.notes.length === 1 ? b.notes[0] : undefined
-      const instrument = layer && ERA_VOICES[layer.dynastyId]?.inst
+      const instrument = layer && ERA_VOICES[layer.dynastyId]
       return layer && instrument
-        ? { key: "tune-" + layer.dynastyId, alt: `寄此曲 · ${layer.title} · ${instrument}` }
+        ? { key: "tune-" + instrument.voice, alt: `寄此曲 · ${layer.title} · ${instrument.inst}` }
         : { key: "tune", alt: "寄此曲 · 历代乐器" }
     }
     case "voyage":
-      return { key: "voyage", alt: `寄此行 · ${b.seals.length} 馆足迹` }
+      return { key: "voyage-" + Math.min(3, b.seals.length), alt: `寄此行 · ${b.seals.length} 馆足迹` }
     case "scroll":
-      return { key: "scroll", alt: `寄一卷 · ${b.seals.length} 枚馆印的收藏手卷` }
+      return { key: "scroll-" + Math.min(3, b.seals.length), alt: `寄一卷 · ${b.seals.length} 枚馆印的收藏手卷` }
   }
 }
