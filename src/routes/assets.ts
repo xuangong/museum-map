@@ -1,3 +1,5 @@
+import { Buffer } from "node:buffer"
+import { COVER_BASE64 } from "~/data/share"
 import { Elysia } from "elysia"
 import { STRATA_MODULE } from "~/ui/client/strata"
 import { DYNASTY_TERRITORY_JSON } from "~/data/dynasty-territory"
@@ -26,7 +28,13 @@ export const THREADS_SRC = `/assets/threads.json?v=${shortHash(THREADS_JSON)}`
 
 const IMMUTABLE = "public, max-age=31536000, immutable"
 
+export const COVER_SRC = `/assets/cover-${shortHash(COVER_BASE64)}.jpg`
+const cover = Buffer.from(COVER_BASE64, "base64")
+
 export const assetsRoute = new Elysia()
+  .get(COVER_SRC, () => new Response(cover, {
+    headers: { "Content-Type": "image/jpeg", "Cache-Control": IMMUTABLE },
+  }))
   .get(
     "/assets/strata.js",
     () =>

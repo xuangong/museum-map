@@ -223,6 +223,10 @@ export function ProfilePage(opts: {
 
   return Layout({
     title: `${displayName} 的集章册 · 中国博物馆地图`,
+    preview: {
+      path: `/u/${encodeURIComponent(handle)}`,
+      description: `翻阅${displayName}的集章册，看看沿途收集的 ${visitCount} 枚馆印。`,
+    },
     children: `<div class="page"><div class="page-inner">
       ${PageTop(topLinks)}
 

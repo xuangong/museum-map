@@ -227,16 +227,12 @@ export function ScrollPage(d: ScrollPageData): string {
 `
 
   const head = `
-  <meta name="description" content="${esc(b.colophon)}" />
-  <meta property="og:title" content="${esc(b.title)}" />
-  <meta property="og:description" content="${esc(b.colophon)}" />
-  <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="中国博物馆地图" />
   ${FORCE_PAPER}
   <style>${PAGE_CSS}</style>`
 
   return Layout({
-    title: esc(b.title),
+    title: b.title,
+    preview: { path: `/s/${d.id}`, description: b.colophon, type: "article" },
     head,
     children: `
 <main class="juan juan-${b.kind}">

@@ -93,6 +93,7 @@ export function PlazaPage(opts: {
 
   return Layout({
     title: "广场 · 中国博物馆地图",
+    preview: { path: "/plaza", description: "翻阅大家的集章册，发现下一座想去的博物馆。" },
     children: `<div class="page"><div class="page-inner">
       ${PageTop(`<a class="btn btn-ghost" href="/">${icon("layers", 15)}回到时空</a>`)}
 

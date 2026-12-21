@@ -64,11 +64,14 @@ export function HomePage(data: HomeData): string {
   })
     .replace(/</g, "\\u003c") // safe inline in <script>
     .replace(/-->/g, "--\\u003e")
+  const profile = data.viewingProfile
+  const name = profile?.user.displayName?.trim() || profile?.user.handle
   return Layout({
-    title: "历史的音符 · 听得见的时空地图 | 中国博物馆地图",
-    head: `<meta name="description" content="${SLOGAN}${PITCH}" />
-  <meta property="og:title" content="历史的音符 · 听得见的时空地图" />
-  <meta property="og:description" content="${SLOGAN}${PITCH}" />`,
+    title: name ? `${name}的博物馆地图 · 中国博物馆地图` : "历史的音符 · 听得见的时空地图 | 中国博物馆地图",
+    preview: profile && profile.user.handle ? {
+      path: `/u/${encodeURIComponent(profile.user.handle)}/map`,
+      description: `${name}已收集 ${profile.visits.length} 枚馆印。沿着地图上的足迹，听博物馆与二十个朝代的乐器一起奏响。`,
+    } : { path: "/", description: SLOGAN + PITCH },
     children: `
 <div class="app-shell" x-data="museumApp()" :class="xunjiImmersive() ? 'xj-imm' : ''" x-effect="xunjiImmSync(xunjiImmersive())">
   <template x-if="isReadOnly && viewingProfile">
