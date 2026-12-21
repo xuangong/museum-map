@@ -617,6 +617,12 @@ body.toc-resizing, body.toc-resizing * { cursor: col-resize !important; user-sel
 .canvas { position: relative; background: var(--bg); overflow: hidden; }
 #map { width: 100%; height: 100%; background: var(--map-bg); }
 .leaflet-container { background: var(--map-bg); font-family: var(--sans); }
+/* Preserve Leaflet's layer geometry if the proxied stylesheet fails to load. */
+.leaflet-pane, .leaflet-layer, .leaflet-tile-container, .leaflet-tile, .leaflet-marker-icon,
+.leaflet-marker-shadow, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-image-layer {
+  position: absolute; left: 0; top: 0;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom { touch-action: none; }
 .leaflet-tile { filter: var(--tile-filter); }
 .map-vignette {
   position: absolute; inset: 0; z-index: 450; pointer-events: none;
@@ -2338,6 +2344,11 @@ path.route-corridor { stroke: var(--gilt); }
 .ji-card input:focus { border-bottom-color: var(--seal-ink-strong); }
 .ji-note { font-size: 12px; color: var(--text-3); margin: 4px 0 18px; line-height: 1.7; }
 .ji-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.strata-help p { margin: 0 0 12px; color: var(--text-2); font-size: 15px; line-height: 1.65; }
+.strata-help p[role=status] { color: var(--seal-ink-strong); }
+.strata-help .ji-actions { margin-top: 20px; }
+.strata-help .btn { flex: 1; height: 44px; }
+.strata-help input { -webkit-user-select: text; user-select: text; }
 .gate-card h3 { text-wrap: balance; }
 .gate-card h3 .gate-name { color: var(--seal-ink-strong); }
 .gate-error { margin: -4px 0 14px; }

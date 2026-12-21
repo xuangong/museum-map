@@ -148,6 +148,12 @@ window.museumApp = function() {
     eraOverlay: true,
     eraCap: null,
     _strataOk: false,
+    _strataFailed: false,
+    _strataRequested: false,
+    strataHelp: false,
+    strataCopy: '',
+    strataUrl: '',
+    mobileWechat: /MicroMessenger/i.test(navigator.userAgent) && /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent),
     _justStamped: null,
     _drawerMuseum: null,
     // 展厅灯光: the stored choice ('auto' follows the system) and the hall actually shown.
@@ -883,32 +889,46 @@ window.museumApp = function() {
     },
 
     initStrataWhenReady() {
-      var self = this;
-      if (window.MuseumStrata) { this.initStrata(); return; }
-      window.addEventListener('strata-ready', function(){ self.initStrata(); }, { once: true });
+      // The non-async module (including Three.js) has settled by DOMContentLoaded.
+      if (window.MuseumStrata || document.readyState === 'complete') this.initStrata();
+      else document.addEventListener('DOMContentLoaded', () => this.initStrata(), { once: true });
     },
 
     initStrata() {
       var el = document.getElementById('strata');
-      if (!el || !window.MuseumStrata || this._strataOk) return;
       var self = this;
-      var ok = window.MuseumStrata.init(el, {
-        museums: this.museums, dynasties: this.dynasties, geo: this.dynastyGeo, crossings: this.crossings, theme: this.theme,
-        territoryUrl: this.territoryUrl,
-      }, {
-        onMuseum: function(id){ self.openMuseum(id); },
-        onDynasty: function(id){ if (id) self.selectDynasty(id); else self.clearDynastyFilter(); },
-        onEraMap: function(id){ self.showEraOnMap(id); },
-        onSend: function(o){ self.jiOpen(o.kind, o.kind === 'tune' ? { seed: o.seed, era: o.era } : null); },
-        onTuneDone: function(o){
-          if (!o || !o.museums) return;
-          self.flashToast('这是你用脚步谱的曲 · ' + o.museums + ' 座馆 · ' + o.eras + ' 个朝代', 3600);
-        },
-      });
-      this._strataOk = !!ok;
-      if (!ok) { this.view = 'map'; return; }
-      window.MuseumStrata.setActive(this.view === 'strata');
+      try {
+        this._strataOk = !!(el && window.MuseumStrata && window.MuseumStrata.init(el, {
+          museums: this.museums, dynasties: this.dynasties, geo: this.dynastyGeo, crossings: this.crossings, theme: this.theme,
+          territoryUrl: this.territoryUrl,
+        }, {
+          onMuseum: function(id){ self.openMuseum(id); },
+          onDynasty: function(id){ if (id) self.selectDynasty(id); else self.clearDynastyFilter(); },
+          onEraMap: function(id){ self.showEraOnMap(id); },
+          onSend: function(o){ self.jiOpen(o.kind, o.kind === 'tune' ? { seed: o.seed, era: o.era } : null); },
+          onTuneDone: function(o){
+            if (!o || !o.museums) return;
+            self.flashToast('这是你用脚步谱的曲 · ' + o.museums + ' 座馆 · ' + o.eras + ' 个朝代', 3600);
+          },
+        }));
+      } catch (_) { this._strataOk = false; }
+      this._strataFailed = !this._strataOk;
+      if (this._strataRequested) this.setView('strata');
+      else if (this._strataOk) window.MuseumStrata.setActive(this.view === 'strata');
+      else if (this.view === 'strata') this.view = 'map';
       this.syncStrata();
+    },
+
+    async copyStrataUrl() {
+      this.strataUrl = window.location.href;
+      this.strataCopy = 'pending';
+      try {
+        await navigator.clipboard.writeText(this.strataUrl);
+        this.strataCopy = 'done';
+      } catch (_) {
+        this.strataCopy = 'manual';
+        this.$nextTick(() => this.$refs.strataLink.select());
+      }
     },
 
     syncStrata() {
@@ -923,8 +943,16 @@ window.museumApp = function() {
     },
 
     setView(v, switchingObject) {
+      this._strataRequested = v === 'strata' && !this._strataOk && !this._strataFailed;
+      if (this._strataRequested) { this.flashToast('时空视图加载中…'); return; }
+      if (v === 'strata' && this._strataFailed) {
+        // Keep the current route (including a book page) intact until the visitor chooses the map.
+        if (this.view === 'strata') this.view = 'map';
+        this.strataCopy = '';
+        this.strataHelp = true;
+        return;
+      }
       if (!switchingObject) this._navigation++;
-      if (v === 'strata' && !this._strataOk) { this.flashToast('当前设备不支持 3D 视图'); v = 'map'; }
       if (this.view === 'xunji' && v !== 'xunji') {
         this.xunji.replaying = false;
         this.xunjiPause(); this.xunjiStopListen();
@@ -933,7 +961,7 @@ window.museumApp = function() {
       }
       this.view = v;
       try { window.localStorage.setItem('mmView', v === 'xunji' ? 'map' : v); } catch(_) {}
-      if (window.MuseumStrata) window.MuseumStrata.setActive(v === 'strata');
+      if (this._strataOk && window.MuseumStrata) window.MuseumStrata.setActive(v === 'strata');
       if (v === 'map') {
         var self = this;
         setTimeout(function(){

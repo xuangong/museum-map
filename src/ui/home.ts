@@ -187,6 +187,22 @@ export function HomePage(data: HomeData): string {
     ${XunjiPanel()}
     ${AchievementSheet()}${AchievementCeremony()}${JiPanel()}${StampGate({ googleEnabled: !!data.googleEnabled })}
   </div>
+  <div class="ji-sheet" x-show="strataHelp" x-cloak @click.self="strataHelp = false" @keydown.escape.window="strataHelp = false">
+    <section class="ji-card strata-help" role="dialog" aria-modal="true" aria-labelledby="strata-help-title">
+      <div class="ji-kicker">时空地层</div>
+      <h3 id="strata-help-title">3D 视图暂时打不开</h3>
+      <p x-show="mobileWechat">点微信右上角的「…」，查找用浏览器打开的选项。</p>
+      <p><span x-show="mobileWechat">找不到时，</span>可复制当前链接，粘贴到系统默认浏览器的地址栏打开，再点「时空」试试。</p>
+      <p role="status" x-show="strataCopy === 'done'">已复制，请粘贴到浏览器地址栏。</p>
+      <label x-show="strataCopy === 'manual'">未能自动复制，请长按下方链接复制
+        <input x-ref="strataLink" readonly :value="strataUrl" @click="$el.select()">
+      </label>
+      <div class="ji-actions">
+        <button class="btn btn-primary" @click="copyStrataUrl()" :disabled="strataCopy === 'pending'">复制当前链接</button>
+        <button class="btn btn-ghost" @click="strataHelp = false; setView('map')">继续看二维地图</button>
+      </div>
+    </section>
+  </div>
   <div class="toast" x-show="toast" x-text="toast" x-transition.opacity x-cloak></div>
 </div>
 <!-- Hidden poster (off-screen) used for footprint long-screenshot export -->
