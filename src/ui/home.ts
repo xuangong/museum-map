@@ -18,7 +18,7 @@ import { CHAT_SCRIPT } from "./client/chat"
 import { AUTH_SCRIPT } from "./client/auth"
 import { APP_SCRIPT } from "./client/app"
 import { ERA_SYNTH_SCRIPT } from "./client/era-synth"
-import { STRATA_SRC, TERRITORY_SRC, PLACE_NAMES_SRC, THREADS_SRC } from "~/routes/assets"
+import { BOOK_COVERS, STRATA_SRC, TERRITORY_SRC, PLACE_NAMES_SRC, THREADS_SRC } from "~/routes/assets"
 import { HERE_CORE_SCRIPT } from "./client/here-core"
 import { HerePanel } from "./components/here-panel"
 import { THREAD_CORE_SCRIPT } from "./client/thread-core"
@@ -67,9 +67,9 @@ export function HomePage(data: HomeData): string {
   const { view, invitation, ...payload } = data
   const card = invitation && !view
     ? { path: "/", title: "邀请你加入中国博物馆地图", description: "打开邀请，创建自己的集章册，记下走过的博物馆。" }
-    : mapPreview(view || "", base, data.museums, data.dynasties, THREADS, PLACE_LINEAGES)
+    : mapPreview(view || "", base, data.museums, data.dynasties, THREADS, PLACE_LINEAGES, BOOK_COVERS)
   const bootstrap = JSON.stringify({
-    ...payload, base,
+    ...payload, base, bookCovers: BOOK_COVERS,
     dynastyGeo: DYNASTY_GEO,
     crossings: computeCrossings(data.museums, data.dynasties),
     territoryUrl: TERRITORY_SRC,

@@ -1,4 +1,6 @@
 import { Buffer } from "node:buffer"
+import bookImages from "~/data/book-share.json"
+import type { Cover } from "~/ui/map-preview"
 import { COVER_BASE64 } from "~/data/share"
 import { Elysia } from "elysia"
 import { STRATA_MODULE } from "~/ui/client/strata"
@@ -31,7 +33,30 @@ const IMMUTABLE = "public, max-age=31536000, immutable"
 export const COVER_SRC = `/assets/cover-${shortHash(COVER_BASE64)}.jpg`
 const cover = Buffer.from(COVER_BASE64, "base64")
 
+// Only the small URL manifest goes into the map. Never replace the reader's originals.
+export const BOOK_COVERS: Record<string, Cover> = {}
+const squares = new Map<string, { bytes: Buffer<ArrayBuffer>; link?: string }>()
+for (const [id, { original, jpeg }] of Object.entries(bookImages)) {
+  const cover = THREADS.find(t => t.id === id)?.cover
+  if (!cover || cover.src !== original) continue
+  const key = id + "-" + shortHash(jpeg) + ".jpg"
+  const attributed = cover.license === "CC BY-SA 4.0"
+  const alt = attributed ? cover.work + " · " + cover.by + " · 方形裁剪 · " + cover.license : cover.work
+  const link = attributed && cover.commons
+    ? `<${encodeURI(cover.commons)}>; rel="original", <https://creativecommons.org/licenses/by-sa/4.0/>; rel="license"`
+    : undefined
+  BOOK_COVERS[id] = { src: "/assets/books/" + key, w: 480, h: 480, alt }
+  squares.set(key, { bytes: Buffer.from(jpeg, "base64"), link })
+}
+
 export const assetsRoute = new Elysia()
+  .get("/assets/books/:key", ({ params }) => {
+    const square = squares.get(params.key)
+    if (!square) return new Response("Not found", { status: 404 })
+    const headers = new Headers({ "Content-Type": "image/jpeg", "Cache-Control": IMMUTABLE })
+    if (square.link) headers.set("Link", square.link)
+    return new Response(square.bytes, { headers })
+  })
   .get(COVER_SRC, () => new Response(cover, {
     headers: { "Content-Type": "image/jpeg", "Cache-Control": IMMUTABLE },
   }))

@@ -160,6 +160,7 @@ window.museumApp = function() {
       if (!bs) { console.error('bootstrap-data missing'); return; }
       var data = JSON.parse(bs.textContent);
       this._baseCard = data.base;
+      this._bookCovers = data.bookCovers;
       this.museums = data.museums;
       this.dynasties = data.dynasties;
       this.dynastyGeo = data.dynastyGeo || {};
@@ -3662,7 +3663,7 @@ window.museumApp = function() {
       return new URL(location.href).searchParams.get('view') || '';
     },
     cardFor(view) {
-      return mapCard(view, this._baseCard, this.museums, this.dynasties, this.xunji.list || [], this._lineages || []);
+      return mapCard(view, this._baseCard, this.museums, this.dynasties, this.xunji.list || [], this._lineages || [], this._bookCovers);
     },
     setHashRoute(route, restore) {
       var prefix = route && { dynasty: 'd', here: 'h', thread: 'x', museum: 'm' }[route.kind];

@@ -14,7 +14,7 @@ export function collectionCover(ids: string[], museums: MuseumListItem[]): Cover
 }
 
 // Also embedded in APP_SCRIPT. Keep this function self-contained and use only public data.
-export function mapPreview(view: string, base: Card, museums: MuseumListItem[], dynasties: DynastyFull[], threads: Thread[], places: PlaceLineage[]): Card {
+export function mapPreview(view: string, base: Card, museums: MuseumListItem[], dynasties: DynastyFull[], threads: Thread[], places: PlaceLineage[], books: Record<string, Cover>): Card {
   const path = base.path + "?view=" + view
   const [kind, id] = view.split("/")
   if (kind === "x" && /^x\/[a-z0-9-]+(?:\/[ps]?[1-9]\d{0,3})?$/.test(view)) {
@@ -26,7 +26,7 @@ export function mapPreview(view: string, base: Card, museums: MuseumListItem[], 
       if (position?.startsWith("s") && !stop) return base
       return { path, type: "article", title: (t.mag ? "《" + t.mag + "》" : "") + t.title + (stop ? " · " + stop.name : " · 循迹"),
         description: stop?.story || t.intro || t.deck || t.title,
-        image: c && { src: c.src, alt: c.work, w: c.w, h: c.h } }
+        image: books[t.id] || (c && { src: c.src, alt: c.work, w: c.w, h: c.h }) }
     }
   }
   if (/^[md]\/[^/]+$/.test(view) && id) {
