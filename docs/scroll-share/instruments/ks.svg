@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="ks" data-instrument="你的琴弦">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-ks">
+    <!-- 玩家自己的琴弦（无特定朝代/通用回退）：五根鎏金共振弦 + 朱砂拨弦波点 -->
+    <g fill="none" stroke-linecap="round">
+      <!-- 青绿共鸣圆环 -->
+      <circle cx="315" cy="315" r="186" fill="url(#jade)" fill-opacity=".55" stroke="url(#gold)" stroke-width="10"/>
+      <circle cx="315" cy="315" r="144" stroke="#FFF2CE" stroke-opacity=".42" stroke-width="4"/>
+      <!-- 五根纵贯琴弦（中间两根带拨动振幅） -->
+      <path d="M215 112V518" stroke="url(#gold)" stroke-width="8"/>
+      <path d="M265 102Q242 315 265 528" stroke="#FFF2CE" stroke-width="9"/>
+      <path d="M315 96Q350 315 315 534" stroke="url(#gold)" stroke-width="11"/>
+      <path d="M365 102Q346 315 365 528" stroke="#FFF2CE" stroke-width="9"/>
+      <path d="M415 112V518" stroke="url(#gold)" stroke-width="8"/>
+    </g>
+    <!-- 拨弦朱砂星点 -->
+    <circle cx="315" cy="272" r="34" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="6.5"/>
+    <path d="M315 250L322 265 337 272 322 279 315 294 308 279 293 272 308 265Z" fill="#FFF4D4"/>
+    <circle cx="256" cy="356" r="16" fill="#FFF4D4" stroke="#0A1A1C" stroke-width="4.5"/>
+    <circle cx="358" cy="338" r="16" fill="#F9DB96" stroke="#0A1A1C" stroke-width="4.5"/>
+  </g>
+</svg>

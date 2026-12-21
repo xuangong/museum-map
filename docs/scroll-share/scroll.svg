@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" data-scroll-kind="scroll">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="72%">
+      <stop offset="0" stop-color="#1E4A47"/>
+      <stop offset=".55" stop-color="#10292C"/>
+      <stop offset="1" stop-color="#081417"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="44%">
+      <stop offset="0" stop-color="#F7D996" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#10292C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF6E0"/>
+      <stop offset=".55" stop-color="#F3DFB4"/>
+      <stop offset="1" stop-color="#DFC186"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+
+  <g id="layer-backdrop">
+    <rect width="1200" height="630" fill="url(#bg)"/>
+    <ellipse cx="600" cy="315" rx="490" ry="290" fill="url(#glow)"/>
+    <g fill="none" stroke="#8AD0BE" stroke-opacity=".14" stroke-width="2">
+      <circle cx="600" cy="315" r="245"/>
+      <circle cx="600" cy="315" r="375"/>
+      <circle cx="600" cy="315" r="515"/>
+    </g>
+    <path d="M0 508Q195 432 390 478T820 462 1200 494V630H0Z" fill="#183F3E" fill-opacity=".68"/>
+    <path d="M0 558Q260 502 520 538T960 520 1200 548V630H0Z" fill="#0C2124" fill-opacity=".9"/>
+  </g>
+
+  <g id="layer-hero-shadow">
+    <ellipse cx="600" cy="348" rx="260" ry="188" fill="#071416" fill-opacity=".56"/>
+  </g>
+
+  <!-- 展开的青绿手卷主体：左右双卷轴居中对称，方裁内完整保留双轴与画心 -->
+  <g id="layer-scroll-body">
+    <!-- 绫边底衬 -->
+    <rect x="378" y="136" width="444" height="358" rx="14" fill="url(#jade)" stroke="#EBC87D" stroke-width="6"/>
+    <!-- 宣纸画心 -->
+    <rect x="406" y="160" width="388" height="310" rx="8" fill="url(#paper)" stroke="#B88D48" stroke-width="3.5"/>
+
+    <!-- 画心内：青绿千里山峦 + 个人收藏印章阵列（可替换动态内容） -->
+    <g id="slot-painting" data-slot="scroll-heart">
+      <!-- 远山青绿剪影 -->
+      <path d="M408 378Q466 294 528 342T654 316 792 362V468H408Z" fill="#2A6B62" fill-opacity=".38"/>
+      <path d="M408 416Q482 346 560 392T712 372 792 406V468H408Z" fill="#1B4846" fill-opacity=".62"/>
+      <!-- 卷心金色脉络 -->
+      <path d="M446 370Q520 318 600 352T754 332" fill="none" stroke="#C59342" stroke-opacity=".85" stroke-width="6" stroke-linecap="round"/>
+      <!-- 居中青铜器/馆藏器物徽记（呼应博物馆收藏） -->
+      <g transform="translate(600 282)">
+        <circle r="76" fill="#163A3B" stroke="url(#gold)" stroke-width="6"/>
+        <path d="M-36 -18C-36 -44 -14 -44 -14 -18M14 -18C14 -44 36 -44 36 -18" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+        <rect x="-46" y="-20" width="92" height="14" rx="6" fill="url(#gold)"/>
+        <path d="M-38 -6H38V14C38 34 22 44 0 44 -22 44 -38 34 -38 14Z" fill="url(#gold)"/>
+        <path d="M-24 36L-28 58H-14L-10 40ZM24 36L28 58H14L10 40Z" fill="#C79444"/>
+      </g>
+    </g>
+
+    <!-- 可替换：个人鉴藏印阵列（朱砂方印/圆印） -->
+    <g id="slot-collection-seals" data-slot="collection-seals">
+      <!-- 引首朱砂压角印 -->
+      <rect x="720" y="182" width="52" height="52" rx="10" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4.5"/>
+      <rect x="731" y="193" width="30" height="30" rx="5" fill="none" stroke="#FFF4D4" stroke-width="4"/>
+      <!-- 卷尾收藏三连小印 -->
+      <rect x="430" y="186" width="38" height="38" rx="8" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="3.5"/>
+      <circle cx="449" cy="252" r="19" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="3.5"/>
+      <rect x="430" y="286" width="38" height="38" rx="8" fill="#1C4947" stroke="#EBC87D" stroke-width="3.5"/>
+    </g>
+
+    <!-- 左右鎏金卷轴与轴头 -->
+    <g id="layer-scroll-rollers" stroke="#0A1A1C" stroke-opacity=".46" stroke-width="4.5" stroke-linejoin="round">
+      <!-- 左轴 -->
+      <rect x="348" y="114" width="38" height="402" rx="16" fill="url(#gold)"/>
+      <rect x="344" y="88" width="46" height="34" rx="12" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4.5"/>
+      <rect x="344" y="508" width="46" height="34" rx="12" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4.5"/>
+      <!-- 右轴 -->
+      <rect x="814" y="114" width="38" height="402" rx="16" fill="url(#gold)"/>
+      <rect x="810" y="88" width="46" height="34" rx="12" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4.5"/>
+      <rect x="810" y="508" width="46" height="34" rx="12" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4.5"/>
+    </g>
+  </g>
+</svg>

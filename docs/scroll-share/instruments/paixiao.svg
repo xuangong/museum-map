@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="paixiao" data-instrument="排箫">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-paixiao">
+    <!-- 凤凰翼形排箫：九管由长至短对称排列 + 鎏金束腰与朱砂流苏 -->
+    <g stroke="#0A1A1C" stroke-opacity=".46" stroke-width="4.5" stroke-linejoin="round">
+      <!-- 九根竹管（双翼对称） -->
+      <rect x="132" y="138" width="38" height="346" rx="16" fill="url(#gold)"/>
+      <rect x="174" y="156" width="38" height="304" rx="16" fill="url(#gold)"/>
+      <rect x="216" y="176" width="38" height="262" rx="16" fill="url(#gold)"/>
+      <rect x="258" y="196" width="38" height="222" rx="16" fill="url(#gold)"/>
+      <rect x="300" y="212" width="38" height="190" rx="16" fill="url(#gold)"/>
+      <rect x="342" y="196" width="38" height="222" rx="16" fill="url(#gold)"/>
+      <rect x="384" y="176" width="38" height="262" rx="16" fill="url(#gold)"/>
+      <rect x="426" y="156" width="38" height="304" rx="16" fill="url(#gold)"/>
+      <rect x="468" y="138" width="38" height="346" rx="16" fill="url(#gold)"/>
+      <!-- 青绿云纹束腰 -->
+      <rect x="112" y="248" width="414" height="72" rx="20" fill="url(#jade)" stroke="#FFF2CE" stroke-width="6"/>
+      <path d="M148 284H490" stroke="#FFF2CE" stroke-width="6" stroke-dasharray="22 14" stroke-linecap="round"/>
+      <!-- 居中朱砂结 -->
+      <circle cx="319" cy="284" r="32" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="6"/>
+      <circle cx="319" cy="284" r="11" fill="#FFF4D4" stroke="none"/>
+    </g>
+  </g>
+</svg>

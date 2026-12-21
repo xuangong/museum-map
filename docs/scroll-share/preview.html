@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四类寄卷分享插画预览</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 32px; background: #081417; color: #f4ebd6; font-family: -apple-system, BlinkMacSystemFont, "Songti SC", serif; }
+  h1 { margin: 0 0 8px; font-size: 26px; color: #fff3ce; }
+  h2 { margin: 36px 0 14px; font-size: 18px; color: #ebc87d; border-bottom: 1px solid rgba(235,200,125,.25); padding-bottom: 6px; }
+  p.sub { margin: 0 0 24px; color: #9ec5ba; font-size: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .card { background: #0f2528; border: 1px solid rgba(235,200,125,.22); border-radius: 10px; padding: 14px; }
+  .card h3 { margin: 0 0 10px; font-size: 15px; color: #fff3ce; display: flex; justify-content: space-between; }
+  .card h3 span { font-family: ui-monospace, monospace; font-size: 12px; color: #8ad0be; }
+  .wide { width: 100%; aspect-ratio: 1200 / 630; border-radius: 6px; display: block; object-fit: cover; }
+  .wx { margin-top: 12px; background: #fff; color: #1a1a1a; border-radius: 6px; padding: 10px; display: flex; align-items: center; gap: 10px; font-family: -apple-system, sans-serif; }
+  .wx-txt { flex: 1; min-width: 0; }
+  .wx-t { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wx-d { font-size: 11px; color: #777; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wx img { width: 52px; height: 52px; border-radius: 4px; flex: none; }
+  .thumbs { display: flex; align-items: flex-end; gap: 12px; margin-top: 10px; }
+  .thumbs img.t180 { width: 96px; height: 96px; border-radius: 6px; }
+  .thumbs img.t64 { width: 64px; height: 64px; border-radius: 6px; }
+  .label { font-size: 12px; color: #9ec5ba; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <h1>四类寄卷专属分享插画预览</h1>
+  <p class="sub">参考 docs/home-share.svg 统一青绿鎏金朱砂系列 · 1200×630 横图与 180px / 64px 微信方图对照</p>
+
+  <h2>1. 四类寄卷主图 + 微信卡片模拟</h2>
+  <div class="grid-4">
+    <div class="card">
+      <h3>寄此曲 · 编钟 <span>tune.svg</span></h3>
+      <img class="wide" src="tune.svg" alt="寄此曲">
+      <div class="wx"><div class="wx-txt"><div class="wx-t">寄此曲 · 曾侯乙编钟</div><div class="wx-d">听二十朝代乐器合鸣，展开手卷</div></div><img src="previews/tune-64.jpg" alt="64px"></div>
+    </div>
+    <div class="card">
+      <h3>寄此曲 · 唐琵琶示例 <span>tune-pipa.svg</span></h3>
+      <img class="wide" src="tune-pipa.svg" alt="寄此曲唐琵琶">
+      <div class="wx"><div class="wx-txt"><div class="wx-t">寄此曲 · 盛唐琵琶</div><div class="wx-d">声取自陕西历史博物馆唐三彩载乐俑</div></div><img src="previews/tune-pipa-64.jpg" alt="64px"></div>
+    </div>
+    <div class="card">
+      <h3>寄此行 · 时空足迹 <span>voyage.svg</span></h3>
+      <img class="wide" src="voyage.svg" alt="寄此行">
+      <div class="wx"><div class="wx-txt"><div class="wx-t">寄此行 · 百代过客</div><div class="wx-d">走过历史地层与馆藏足迹</div></div><img src="previews/voyage-64.jpg" alt="64px"></div>
+    </div>
+    <div class="card">
+      <h3>寄此印 · 成就印章 <span>seal.svg</span></h3>
+      <img class="wide" src="seal.svg" alt="寄此印">
+      <div class="wx"><div class="wx-txt"><div class="wx-t">寄此印 · 佛光东渐</div><div class="wx-d">石窟寺成就印已钤成</div></div><img src="previews/seal-64.jpg" alt="64px"></div>
+    </div>
+    <div class="card">
+      <h3>寄一卷 · 个人收藏手卷 <span>scroll.svg</span></h3>
+      <img class="wide" src="scroll.svg" alt="寄一卷">
+      <div class="wx"><div class="wx-txt"><div class="wx-t">寄一卷 · 个人长卷</div><div class="wx-d">鉴藏印与馆藏山川尽收卷中</div></div><img src="previews/scroll-64.jpg" alt="64px"></div>
+    </div>
+  </div>
+
+  <h2>2. 寄此曲：全部 15 种乐器（180px + 64px 方图对照）</h2>
+  <div class="grid-5" id="inst-grid"></div>
+
+  <h2>3. 寄此印：默认无字回纹 / 二字 / 三字印面模板</h2>
+  <div class="grid-4">
+    <div class="card"><h3>默认无字回纹 <span>seal.svg</span></h3><div class="thumbs"><img class="t180" src="previews/seal-180.jpg"><img class="t64" src="previews/seal-64.jpg"></div></div>
+    <div class="card"><h3>二字排版「石窟」 <span>seals/seal-2char.svg</span></h3><div class="thumbs"><img class="t180" src="previews/seal-2char-demo-180.jpg"><img class="t64" src="previews/seal-2char-demo-64.jpg"></div></div>
+    <div class="card"><h3>三字排版「万里三」 <span>seals/seal-3char.svg</span></h3><div class="thumbs"><img class="t180" src="previews/seal-3char-demo-180.jpg"><img class="t64" src="previews/seal-3char-demo-64.jpg"></div></div>
+  </div>
+
+<script>
+const list = [
+  ["gudi","骨笛"],["qing","石磬"],["nao","铙"],["zhong","编钟"],["zhu","筑"],
+  ["se","瑟"],["tonggu","铜鼓"],["qin","古琴"],["paixiao","排箫"],["tongqing","编磬"],
+  ["pipa","琵琶（唐）"],["di","笛"],["huqin","胡琴"],["guan","管子"],["ks","你的琴弦"]
+];
+const g = document.getElementById("inst-grid");
+list.forEach(([v, name]) => {
+  const c = document.createElement("div");
+  c.className = "card";
+  c.innerHTML = `<h3>${name} <span>${v}</span></h3><div class="thumbs"><img class="t180" src="previews/inst-${v}-180.jpg" alt="${name}"><img class="t64" src="previews/inst-${v}-64.jpg" alt="${name} 64px"></div>`;
+  g.appendChild(c);
+});
+</script>
+</body>
+</html>

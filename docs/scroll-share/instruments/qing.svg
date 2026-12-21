@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="qing" data-instrument="石磬">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-qing">
+    <!-- 二里头特磬：钝角折股青玉石磬 + 鎏金悬架 + 朱砂磬槌 -->
+    <g fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".46" stroke-width="4.5" stroke-linejoin="round">
+      <rect x="108" y="132" width="414" height="26" rx="12"/>
+      <rect x="138" y="154" width="22" height="332" rx="9" fill="url(#goldDeep)"/>
+      <rect x="470" y="154" width="22" height="332" rx="9" fill="url(#goldDeep)"/>
+      <rect x="112" y="476" width="74" height="26" rx="11"/>
+      <rect x="444" y="476" width="74" height="26" rx="11"/>
+    </g>
+    <!-- 悬绳 -->
+    <path d="M315 158V238" stroke="#FFF2CE" stroke-width="8" stroke-linecap="round"/>
+    <!-- 折股石磬主体（青玉底 + 金边） -->
+    <path d="M315 210L472 288 450 416Q372 362 315 352 258 362 180 416L158 288Z" fill="url(#jade)" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M315 244L436 304 422 378Q368 338 315 330 262 338 208 378L194 304Z" fill="none" stroke="#FFF2CE" stroke-opacity=".6" stroke-width="4"/>
+    <circle cx="315" cy="242" r="14" fill="#081417" stroke="#FFF2CE" stroke-width="5"/>
+    <!-- 朱砂磬槌点睛 -->
+    <path d="M352 468L452 382" stroke="#FFF2CE" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="458" cy="376" r="24" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="5.5"/>
+  </g>
+</svg>

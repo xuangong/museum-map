@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="nao" data-instrument="铙">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-nao">
+    <!-- 商代青铜大铙：植立式倒钟形、阔口向上、饕餮几何纹、粗甬座 -->
+    <g stroke="#0A1A1C" stroke-opacity=".48" stroke-width="5" stroke-linejoin="round">
+      <!-- 青绿木座 -->
+      <rect x="198" y="472" width="234" height="44" rx="16" fill="url(#jade)" stroke="#EBC87D"/>
+      <!-- 粗短青铜甬柄 -->
+      <path d="M276 384H354L368 474H262Z" fill="url(#goldDeep)"/>
+      <rect x="266" y="418" width="98" height="20" rx="8" fill="url(#gold)"/>
+      <!-- 阔口向上的大铙体 -->
+      <path d="M138 158Q315 206 492 158L440 390H190Z" fill="url(#gold)"/>
+      <!-- 铙体浮雕回纹与朱砂兽目 -->
+      <rect x="218" y="226" width="194" height="124" rx="22" fill="#5D3C13" fill-opacity=".56" stroke="none"/>
+      <path d="M242 288H288M342 288H388M315 246V330" fill="none" stroke="#FFF2CE" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="268" cy="288" r="18" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="5"/>
+      <circle cx="362" cy="288" r="18" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="5"/>
+      <path d="M188 186Q315 224 442 186" fill="none" stroke="#FFF2CE" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

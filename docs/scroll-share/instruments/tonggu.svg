@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="tonggu" data-instrument="铜鼓">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-tonggu">
+    <!-- 东汉青铜鼓：俯视鼓面太阳纹 + 四耳蹲蛙剪影，方图冲击力极强 -->
+    <g stroke="#0A1A1C" stroke-opacity=".48" stroke-width="5" stroke-linejoin="round">
+      <!-- 四方蹲蛙/鼓耳 -->
+      <g fill="url(#goldDeep)" stroke="#FFF2CE" stroke-width="4.5">
+        <circle cx="315" cy="112" r="24"/>
+        <circle cx="315" cy="518" r="24"/>
+        <circle cx="112" cy="315" r="24"/>
+        <circle cx="518" cy="315" r="24"/>
+      </g>
+      <!-- 鼓身外圈 -->
+      <circle cx="315" cy="315" r="190" fill="url(#gold)"/>
+      <circle cx="315" cy="315" r="154" fill="url(#jade)" stroke="#FFF2CE" stroke-width="5.5"/>
+      <circle cx="315" cy="315" r="116" fill="none" stroke="#EBC87D" stroke-width="5" stroke-dasharray="16 12"/>
+      <!-- 中央太阳芒纹（朱砂心 + 八芒金光） -->
+      <path d="M315 206L334 274 392 238 356 296 424 315 356 334 392 392 334 356 315 424 296 356 238 392 274 334 206 315 274 296 238 238 296 274Z" fill="url(#gold)" stroke="#0A1A1C" stroke-width="4"/>
+      <circle cx="315" cy="315" r="46" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="6"/>
+      <circle cx="315" cy="315" r="16" fill="#FFF4D4" stroke="none"/>
+    </g>
+  </g>
+</svg>

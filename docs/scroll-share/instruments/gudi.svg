@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="gudi" data-instrument="骨笛">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-gudi">
+    <!-- 贾湖骨笛：斜置象牙白金骨管、七音孔、吹口与朱砂流苏 -->
+    <g transform="rotate(-34 315 315)">
+      <rect x="86" y="280" width="458" height="64" rx="30" fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".5" stroke-width="6"/>
+      <ellipse cx="98" cy="312" rx="18" ry="30" fill="#5D3C13" stroke="#FFF2CE" stroke-width="5"/>
+      <ellipse cx="536" cy="312" rx="14" ry="26" fill="url(#goldDeep)" stroke="#FFF2CE" stroke-width="4"/>
+      <!-- 骨节微凸纹理 -->
+      <path d="M180 282V342M468 282V342" stroke="#FFF2CE" stroke-opacity=".45" stroke-width="4"/>
+      <!-- 七音孔 -->
+      <g fill="#10292C" stroke="#FFF2CE" stroke-width="4">
+        <circle cx="222" cy="312" r="12"/>
+        <circle cx="262" cy="312" r="12"/>
+        <circle cx="302" cy="312" r="12"/>
+        <circle cx="342" cy="312" r="12"/>
+        <circle cx="382" cy="312" r="12"/>
+        <circle cx="422" cy="312" r="12"/>
+        <circle cx="462" cy="312" r="11"/>
+      </g>
+      <!-- 朱砂系绳与流苏 -->
+      <rect x="136" y="274" width="26" height="76" rx="8" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4.5"/>
+    </g>
+    <path d="M194 426C174 472 198 512 224 534" fill="none" stroke="url(#sealRed)" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="194" cy="422" r="14" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4.5"/>
+  </g>
+</svg>

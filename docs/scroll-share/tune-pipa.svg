@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" data-scroll-kind="tune">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="72%">
+      <stop offset="0" stop-color="#1E4A47"/>
+      <stop offset=".55" stop-color="#10292C"/>
+      <stop offset="1" stop-color="#081417"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="42%">
+      <stop offset="0" stop-color="#F7D996" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#10292C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+
+  <g id="layer-backdrop">
+    <rect width="1200" height="630" fill="url(#bg)"/>
+    <ellipse cx="600" cy="315" rx="480" ry="290" fill="url(#glow)"/>
+    <g fill="none" stroke="#8AD0BE" stroke-opacity=".14" stroke-width="2">
+      <circle cx="600" cy="315" r="245"/>
+      <circle cx="600" cy="315" r="375"/>
+      <circle cx="600" cy="315" r="515"/>
+    </g>
+    <path d="M0 508Q195 432 390 478T820 462 1200 494V630H0Z" fill="#183F3E" fill-opacity=".68"/>
+    <path d="M0 558Q260 502 520 538T960 520 1200 548V630H0Z" fill="#0C2124" fill-opacity=".9"/>
+  </g>
+
+  <g id="slot-era-motif" data-slot="soundwave" fill="none" stroke-linecap="round">
+    <path d="M126 318C210 246 286 246 364 318S518 390 600 318 758 246 836 318 990 390 1074 318" stroke="#EBC87D" stroke-opacity=".32" stroke-width="5"/>
+    <path d="M158 346C240 288 308 288 386 346S528 404 600 346 742 288 814 346 960 404 1042 346" stroke="#8AD0BE" stroke-opacity=".28" stroke-width="3.5"/>
+    <g stroke="#F9DB96" stroke-opacity=".55" stroke-width="4">
+      <path d="M352 248A175 175 0 0 0 352 398"/>
+      <path d="M312 218A220 220 0 0 0 312 428" stroke-opacity=".28"/>
+      <path d="M848 248A175 175 0 0 1 848 398"/>
+      <path d="M888 218A220 220 0 0 1 888 428" stroke-opacity=".28"/>
+    </g>
+    <g fill="#FBE09F">
+      <circle cx="268" cy="292" r="7" fill-opacity=".75"/>
+      <circle cx="932" cy="292" r="7" fill-opacity=".75"/>
+      <circle cx="220" cy="350" r="5" fill-opacity=".5"/>
+      <circle cx="980" cy="350" r="5" fill-opacity=".5"/>
+    </g>
+  </g>
+
+  <g id="layer-hero-shadow">
+    <ellipse cx="600" cy="346" rx="220" ry="188" fill="#071416" fill-opacity=".56"/>
+  </g>
+
+  <g id="slot-instrument" data-slot="instrument" data-voice="pipa" transform="translate(285 0)">
+    <!-- 唐代曲项琵琶：梨形共鸣箱、曲颈凤尾轸、朱砂拨片与四弦 -->
+    <g transform="rotate(24 315 315)">
+      <!-- 曲项琴头与四轸 -->
+      <path d="M294 128C294 90 342 74 378 88 358 104 344 114 336 132Z" fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".46" stroke-width="5" stroke-linejoin="round"/>
+      <g fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="3.5">
+        <circle cx="284" cy="144" r="11"/><circle cx="284" cy="176" r="11"/>
+        <circle cx="346" cy="144" r="11"/><circle cx="346" cy="176" r="11"/>
+      </g>
+      <!-- 颈部与相品 -->
+      <rect x="294" y="124" width="42" height="122" rx="14" fill="url(#goldDeep)" stroke="#0A1A1C" stroke-opacity=".46" stroke-width="4.5"/>
+      <g stroke="#FFF2CE" stroke-width="4.5" stroke-linecap="round">
+        <path d="M298 156H332"/><path d="M298 182H332"/><path d="M298 208H332"/>
+      </g>
+      <!-- 梨形琴身 -->
+      <path d="M294 236C240 278 196 346 202 426 208 492 256 534 315 534 374 534 422 492 428 426 434 346 390 278 336 236Z" fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".5" stroke-width="6" stroke-linejoin="round"/>
+      <!-- 护板/捍拨（青绿漆地 + 朱砂宝相花） -->
+      <path d="M242 362Q315 334 388 362L382 434Q315 462 248 434Z" fill="url(#jade)" stroke="#FFF2CE" stroke-width="5"/>
+      <circle cx="315" cy="398" r="34" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="5"/>
+      <path d="M315 376L323 390 337 398 323 406 315 420 307 406 293 398 307 390Z" fill="#FFF4D4"/>
+      <!-- 缚手 -->
+      <rect x="272" y="472" width="86" height="22" rx="9" fill="#5D3C13" stroke="#FFF2CE" stroke-width="3.5"/>
+      <!-- 四弦 -->
+      <g stroke="#FFF4D4" stroke-width="3.8" stroke-linecap="round" opacity=".92">
+        <path d="M302 134L292 472"/><path d="M311 134L307 472"/>
+        <path d="M319 134L323 472"/><path d="M328 134L338 472"/>
+      </g>
+    </g>
+  </g>
+</svg>

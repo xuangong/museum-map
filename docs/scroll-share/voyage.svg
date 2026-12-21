@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" data-scroll-kind="voyage">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="72%">
+      <stop offset="0" stop-color="#1E4A47"/>
+      <stop offset=".55" stop-color="#10292C"/>
+      <stop offset="1" stop-color="#081417"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="42%">
+      <stop offset="0" stop-color="#F7D996" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#10292C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+    <linearGradient id="strataA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#225854"/>
+      <stop offset=".5" stop-color="#3A8378"/>
+      <stop offset="1" stop-color="#1D4C4A"/>
+    </linearGradient>
+    <linearGradient id="strataB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#183F3E"/>
+      <stop offset=".5" stop-color="#2C6B63"/>
+      <stop offset="1" stop-color="#143536"/>
+    </linearGradient>
+    <path id="china" d="M785 266L842 241 882 174 845 182 797 123 766 117 703 177 743 194 668 213 646 241 527 238 440 166 428 189 405 188 401 210 376 214 378 246 318 275 368 332 369 369 459 412 539 397 553 469 577 480 577 464 609 455 655 490 743 431 764 374 737 325 769 298 738 301 722 282 753 259 765 263 754 283Z"/>
+  </defs>
+
+  <g id="layer-backdrop">
+    <rect width="1200" height="630" fill="url(#bg)"/>
+    <ellipse cx="600" cy="315" rx="480" ry="290" fill="url(#glow)"/>
+    <g fill="none" stroke="#8AD0BE" stroke-opacity=".14" stroke-width="2">
+      <circle cx="600" cy="315" r="245"/>
+      <circle cx="600" cy="315" r="375"/>
+      <circle cx="600" cy="315" r="515"/>
+    </g>
+    <path d="M0 508Q175 412 360 472T765 462 1200 492V630H0Z" fill="#183F3E" fill-opacity=".68"/>
+    <path d="M0 556Q245 492 495 534T960 518 1200 546V630H0Z" fill="#0C2124" fill-opacity=".9"/>
+  </g>
+
+  <!-- 简化版图轮廓背景，呼应首页 -->
+  <g id="layer-map-backdrop" opacity=".76">
+    <use href="#china" y="16" fill="#061012" fill-opacity=".42"/>
+    <g fill="url(#land)" stroke="#EBC87D" stroke-opacity=".65" stroke-linejoin="round">
+      <use href="#china" stroke-width="5"/>
+      <path d="M748 465L752 471 757 458 759 433 745 451Z" stroke-width="3.5"/>
+      <path d="M653 492L640 500 640 510 657 508 662 495Z" stroke-width="3.5"/>
+    </g>
+  </g>
+
+  <g id="layer-hero-shadow">
+    <ellipse cx="600" cy="348" rx="224" ry="184" fill="#071416" fill-opacity=".56"/>
+  </g>
+
+  <!-- 三叠时空地层卡片 + 金色足迹航线（可替换为真实足迹路线） -->
+  <g id="slot-strata" data-slot="strata-layers">
+    <!-- 底层地层 -->
+    <path d="M388 424L600 356 812 424 600 496Z" fill="url(#strataB)" stroke="#EBC87D" stroke-opacity=".55" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- 中层地层 -->
+    <path d="M388 352L600 284 812 352 600 424Z" fill="url(#strataA)" stroke="#EBC87D" stroke-opacity=".78" stroke-width="5" stroke-linejoin="round"/>
+    <!-- 顶层地层 -->
+    <path d="M388 278L600 210 812 278 600 350Z" fill="url(#land)" stroke="#FFF2CE" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 可替换：用户真实足迹路线与节点 -->
+  <g id="slot-route" data-slot="route">
+    <!-- 纵贯地层的足迹虚线与弧线 -->
+    <path d="M484 446C518 416 646 410 682 362S518 320 530 278 618 258 648 252" fill="none" stroke="#081417" stroke-opacity=".5" stroke-width="20" stroke-linecap="round"/>
+    <path d="M484 446C518 416 646 410 682 362S518 320 530 278 618 258 648 252" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M484 446C518 416 646 410 682 362S518 320 530 278 618 258 648 252" fill="none" stroke="#FFF4D4" stroke-width="4" stroke-dasharray="14 14" stroke-linecap="round"/>
+
+    <!-- 沿途停站节点 -->
+    <g id="slot-stops" data-slot="stops">
+      <circle cx="484" cy="446" r="16" fill="#F9DB96" stroke="#0A1A1C" stroke-width="5"/>
+      <circle cx="682" cy="362" r="18" fill="#F9DB96" stroke="#0A1A1C" stroke-width="5"/>
+      <circle cx="530" cy="278" r="16" fill="#FFF2CE" stroke="#0A1A1C" stroke-width="5"/>
+    </g>
+
+    <!-- 终点朱砂定位针 + 指南星芒 -->
+    <g id="slot-origin-pin" data-slot="current-pin">
+      <path d="M648 102C604 102 572 134 572 178 572 228 626 270 648 292 670 270 724 228 724 178 724 134 692 102 648 102Z" fill="url(#pin)" stroke="#FFF2CE" stroke-width="7"/>
+      <path d="M648 144L658 168 682 178 658 188 648 212 638 188 614 178 638 168Z" fill="#FFF4D4"/>
+      <circle cx="648" cy="178" r="8" fill="#C4341E"/>
+    </g>
+  </g>
+</svg>

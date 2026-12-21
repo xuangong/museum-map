@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="qin" data-instrument="古琴">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-qin">
+    <!-- 仲尼式七弦古琴：项腰双凹、十三徽金星、七弦与朱砂轸穗 -->
+    <g transform="rotate(-24 315 315)">
+      <!-- 琴体仲尼式轮廓 -->
+      <path d="M92 256H158Q176 276 196 256H394Q412 272 432 258L522 270Q540 274 540 315 540 356 522 360L432 372Q412 358 394 374H196Q176 354 158 374H92Q76 374 76 315 76 256 92 256Z" fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".5" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M116 274H506V356H116Z" fill="url(#jade)" opacity=".88"/>
+      <!-- 岳山与龙龈 -->
+      <rect x="114" y="268" width="22" height="94" rx="8" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4"/>
+      <rect x="498" y="278" width="16" height="74" rx="6" fill="#FFF2CE"/>
+      <!-- 七弦 -->
+      <g stroke="#FFF4D4" stroke-width="3.6" stroke-linecap="round">
+        <path d="M136 286H498"/><path d="M136 298H498"/><path d="M136 310H498"/>
+        <path d="M136 322H498"/><path d="M136 334H498"/><path d="M136 346H498"/>
+      </g>
+      <!-- 金星徽位 -->
+      <g fill="#FFF4D4">
+        <circle cx="186" cy="276" r="5.5"/><circle cx="242" cy="276" r="6"/>
+        <circle cx="315" cy="276" r="7.5"/><circle cx="388" cy="276" r="6"/>
+        <circle cx="444" cy="276" r="5.5"/>
+      </g>
+    </g>
+    <!-- 琴头朱砂绒剅流苏 -->
+    <circle cx="118" cy="396" r="16" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4.5"/>
+    <path d="M111 410H125L131 492Q118 500 105 492Z" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+</svg>

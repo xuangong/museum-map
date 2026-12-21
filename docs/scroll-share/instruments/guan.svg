@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="guan" data-instrument="管子">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-guan">
+    <!-- 明代九孔管：竖吹硬木/金管、芦苇哨口、九音孔与朱砂箍环 -->
+    <g transform="rotate(18 315 315)">
+      <!-- 芦苇哨子 -->
+      <path d="M294 94H336L328 148H302Z" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="5" stroke-linejoin="round"/>
+      <!-- 管身 -->
+      <rect x="282" y="146" width="66" height="352" rx="20" fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".5" stroke-width="6"/>
+      <rect x="274" y="158" width="82" height="24" rx="10" fill="url(#jade)" stroke="#FFF2CE" stroke-width="4"/>
+      <rect x="270" y="470" width="90" height="32" rx="12" fill="url(#jade)" stroke="#FFF2CE" stroke-width="4.5"/>
+      <!-- 七正孔示意 -->
+      <g fill="#10292C" stroke="#FFF2CE" stroke-width="4">
+        <circle cx="315" cy="222" r="12"/>
+        <circle cx="315" cy="260" r="12"/>
+        <circle cx="315" cy="298" r="12"/>
+        <circle cx="315" cy="336" r="12"/>
+        <circle cx="315" cy="374" r="12"/>
+        <circle cx="315" cy="412" r="12"/>
+        <circle cx="315" cy="448" r="11"/>
+      </g>
+    </g>
+  </g>
+</svg>

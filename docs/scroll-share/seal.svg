@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" data-scroll-kind="seal">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="72%">
+      <stop offset="0" stop-color="#1E4A47"/>
+      <stop offset=".55" stop-color="#10292C"/>
+      <stop offset="1" stop-color="#081417"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="44%">
+      <stop offset="0" stop-color="#F7D996" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#10292C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#6F4616"/>
+    </linearGradient>
+    <linearGradient id="cinnabar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset=".55" stop-color="#D84326"/>
+      <stop offset="1" stop-color="#A82714"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF5DE"/>
+      <stop offset="1" stop-color="#E7CFA0"/>
+    </linearGradient>
+  </defs>
+
+  <g id="layer-backdrop">
+    <rect width="1200" height="630" fill="url(#bg)"/>
+    <ellipse cx="600" cy="315" rx="490" ry="290" fill="url(#glow)"/>
+    <g fill="none" stroke="#8AD0BE" stroke-opacity=".14" stroke-width="2">
+      <circle cx="600" cy="315" r="245"/>
+      <circle cx="600" cy="315" r="375"/>
+      <circle cx="600" cy="315" r="515"/>
+    </g>
+    <path d="M0 508Q195 432 390 478T820 462 1200 494V630H0Z" fill="#183F3E" fill-opacity=".68"/>
+    <path d="M0 558Q260 502 520 538T960 520 1200 548V630H0Z" fill="#0C2124" fill-opacity=".9"/>
+  </g>
+
+  <!-- 左右浅色辅助印蜕，衬托“已集众印” -->
+  <g id="slot-companion-seals" data-slot="companion-seals" opacity=".46">
+    <rect x="234" y="254" width="92" height="92" rx="14" transform="rotate(-11 280 300)" fill="none" stroke="#EBC87D" stroke-width="5"/>
+    <path d="M256 278H304M280 278V322M260 322H300" transform="rotate(-11 280 300)" fill="none" stroke="#EBC87D" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="922" cy="306" r="46" fill="none" stroke="#EBC87D" stroke-width="5"/>
+    <circle cx="922" cy="306" r="26" fill="none" stroke="#EBC87D" stroke-width="4"/>
+  </g>
+
+  <g id="layer-hero-shadow">
+    <ellipse cx="600" cy="346" rx="224" ry="190" fill="#071416" fill-opacity=".56"/>
+  </g>
+
+  <!-- 宣纸印笺底托 -->
+  <g id="layer-seal-card">
+    <rect x="424" y="136" width="352" height="352" rx="34" transform="rotate(-4 600 312)" fill="url(#paper)" stroke="url(#gold)" stroke-width="8"/>
+    <rect x="444" y="156" width="312" height="312" rx="22" transform="rotate(-4 600 312)" fill="none" stroke="#B68B46" stroke-opacity=".48" stroke-width="3.5"/>
+  </g>
+
+  <!-- 可替换：成就主印面（默认朱砂印章 + 几何云雷篆纹，无文字堆叠） -->
+  <g id="slot-seal-face" data-slot="achievement-seal" transform="rotate(-4 600 312)">
+    <rect x="468" y="180" width="264" height="264" rx="26" fill="url(#cinnabar)" stroke="#FFF2CE" stroke-width="7"/>
+    <rect x="492" y="204" width="216" height="216" rx="14" fill="none" stroke="#FFF4D4" stroke-width="9"/>
+    <!-- 居中四象回纹印章符号（64px 极易识别） -->
+    <g fill="none" stroke="#FFF4D4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M600 226V398M514 312H686"/>
+      <path d="M538 248H574V284H550V264"/>
+      <path d="M662 248H626V284H650V264"/>
+      <path d="M538 376H574V340H550V360"/>
+      <path d="M662 376H626V340H650V360"/>
+    </g>
+    <rect x="576" y="288" width="48" height="48" rx="8" fill="#C4341E" stroke="#FFF4D4" stroke-width="7"/>
+    <circle cx="600" cy="312" r="9" fill="#FFF4D4"/>
+  </g>
+
+  <!-- 上方鎏金印钮与赤绶，强化“印章实物”识别 -->
+  <g id="layer-seal-knob">
+    <path d="M542 150C542 96 658 96 658 150" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M566 150C566 118 634 118 634 150" fill="none" stroke="#081417" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/>
+    <rect x="524" y="142" width="152" height="28" rx="12" fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".46" stroke-width="4.5"/>
+    <!-- 绶带结 -->
+    <path d="M650 128C704 114 756 146 776 206" fill="none" stroke="url(#cinnabar)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M650 128C714 134 744 172 752 224" fill="none" stroke="#FFF2CE" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="648" cy="128" r="11" fill="#FFF2CE" stroke="#BD321C" stroke-width="4"/>
+  </g>
+
+  <!-- 右下角成就等级光环标记（可替换为达成/圆满） -->
+  <g id="slot-seal-level" data-slot="level-badge">
+    <circle cx="754" cy="442" r="42" fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".45" stroke-width="5"/>
+    <circle cx="754" cy="442" r="29" fill="none" stroke="#764C18" stroke-width="4"/>
+    <path d="M754 416L762 434 780 442 762 450 754 468 746 450 728 442 746 434Z" fill="#FFF6DC"/>
+  </g>
+</svg>

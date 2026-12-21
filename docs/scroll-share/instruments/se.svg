@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630" width="630" height="630" data-voice="se" data-instrument="瑟">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3CE"/>
+      <stop offset=".42" stop-color="#E7C072"/>
+      <stop offset="1" stop-color="#9B6B28"/>
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9AE5E"/>
+      <stop offset="1" stop-color="#764C18"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E8A7E"/>
+      <stop offset="1" stop-color="#1A4443"/>
+    </linearGradient>
+    <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F56342"/>
+      <stop offset="1" stop-color="#BD321C"/>
+    </linearGradient>
+  </defs>
+  <g id="instrument-se">
+    <!-- 马王堆汉墓二十五弦瑟：宽阔长方箱体、四枘、双排雁柱、朱砂云气纹 -->
+    <g transform="rotate(-12 315 315)">
+      <rect x="78" y="216" width="474" height="198" rx="28" fill="url(#gold)" stroke="#0A1A1C" stroke-opacity=".5" stroke-width="6"/>
+      <rect x="108" y="242" width="414" height="146" rx="16" fill="url(#jade)" stroke="#FFF2CE" stroke-width="4.5"/>
+      <!-- 两端朱砂岳山与四枘 -->
+      <rect x="122" y="246" width="24" height="138" rx="9" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4"/>
+      <rect x="484" y="246" width="24" height="138" rx="9" fill="url(#sealRed)" stroke="#FFF2CE" stroke-width="4"/>
+      <!-- 多弦 -->
+      <g stroke="#FFF4D4" stroke-width="4" stroke-linecap="round" opacity=".92">
+        <path d="M146 266H484"/><path d="M146 286H484"/><path d="M146 306H484"/>
+        <path d="M146 326H484"/><path d="M146 346H484"/><path d="M146 366H484"/>
+      </g>
+      <!-- 雁柱错落排布 -->
+      <g fill="url(#gold)" stroke="#0A1A1C" stroke-width="3">
+        <path d="M220 256L234 278H206Z"/>
+        <path d="M262 276L276 298H248Z"/>
+        <path d="M304 296L318 318H290Z"/>
+        <path d="M346 316L360 338H332Z"/>
+        <path d="M388 336L402 358H374Z"/>
+        <path d="M430 356L444 378H416Z"/>
+      </g>
+    </g>
+  </g>
+</svg>
