@@ -90,7 +90,7 @@ export function ScrollPage(d: ScrollPageData): string {
   var notes = Array.prototype.slice.call(document.querySelectorAll('.juan-note'));
   var notesEl = document.getElementById('notes');
   var openBtn = $('.juan-open');
-  var played = false;
+  var played = false, pendingPlay;
 
   function noteFor(id){ for (var i = 0; i < notes.length; i++) if (notes[i].getAttribute('data-dyn') === id) return notes[i]; return null; }
   function reveal(li){
@@ -154,10 +154,13 @@ export function ScrollPage(d: ScrollPageData): string {
     if (heart) heart.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     if (B.kind !== 'tune' && B.kind !== 'voyage') return;
     if (!strataOk || !window.MuseumStrata) return;
+    // Unlock during the tap, before the scroll animation loses user activation.
+    window.EraSynth.unlock();
+    clearTimeout(pendingPlay);
     window.MuseumStrata.stop();
     resetNotes();
-    setTimeout(function(){
-      if (B.kind === 'tune') window.MuseumStrata.play({ seed: B.seed, era: B.era });
+    pendingPlay = setTimeout(function(){
+      if (B.kind === 'tune') window.MuseumStrata.play({ seed: B.seed == null ? 0 : B.seed, era: B.era });
       else window.MuseumStrata.voyage();
     }, played ? 150 : (reduce ? 0 : 600));
     played = true;

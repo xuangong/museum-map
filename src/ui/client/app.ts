@@ -905,7 +905,7 @@ window.museumApp = function() {
           onMuseum: function(id){ self.openMuseum(id); },
           onDynasty: function(id){ if (id) self.selectDynasty(id); else self.clearDynastyFilter(); },
           onEraMap: function(id){ self.showEraOnMap(id); },
-          onSend: function(o){ self.jiOpen(o.kind, o.kind === 'tune' ? { seed: o.seed, era: o.era } : null); },
+          onSend: function(o){ self.jiOpen(o.kind, o.kind === 'tune' ? { seed: o.seed, era: o.era, visitedIds: o.visitedIds } : null); },
           onTuneDone: function(o){
             if (!o || !o.museums) return;
             self.flashToast('这是你用脚步谱的曲 · ' + o.museums + ' 座馆 · ' + o.eras + ' 个朝代', 3600);

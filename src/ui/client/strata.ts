@@ -733,7 +733,11 @@ function init(container, data, cb) {
     const ev = [], lay = [];
     let t = 0, k = 0;
     if (F < 0) {
-      const col = (o.eras || [...Array(N).keys()].filter((li) => stringsAt(li).length)).slice().sort((x, y) => x - y);
+      // Without playable stamps, 听一曲 and its 百代合奏 scroll both use the full stack.
+      // Explicit era lists (including [] for offline previews) still take precedence.
+      const all = [...Array(N).keys()];
+      const col = o.eras ? o.eras.slice().sort((x, y) => x - y)
+        : strings.length ? all.filter((li) => stringsAt(li).length) : all;
       const form = formFor(col.length), P = form.length;
       if (!col.length) {
         // Nothing collected yet: one quiet phrase on the strings you will have.
@@ -853,7 +857,9 @@ function init(container, data, cb) {
     const srcs = [];
     c.ev.forEach((e) => { e.at = t0 + e.t; if (audio) srcs.push(...stringSound(e.deg, e.vel, panOf(e.st), e.at, e.voice, { dur: e.dur, freq: e.freq, semi: e.semi, mul: c.mul })); });
     c.lay.forEach((l) => { l.at = t0 + l.t; });
-    play = { audio, ev: c.ev, lay: c.lay, i: 0, j: 0, end: t0 + c.dur, srcs, focus: F };
+    // Keep the inputs of this score. Visits and even perf (offline previews) can change before sealing.
+    const tune = { seed: perf.seed, era: F >= 0 ? layers[F].id : null, visitedIds: Object.keys(state.visited) };
+    play = { audio, ev: c.ev, lay: c.lay, i: 0, j: 0, end: t0 + c.dur, srcs, focus: F, tune };
     playTunes = {};
     heard = []; stopListen();
     hint.classList.add('is-gone');
@@ -877,7 +883,7 @@ function init(container, data, cb) {
       if (e.st) pluck(e.st, e.vel, 0, { li: e.li, scheduled: true });
     }
     if (c > play.end) {
-      lastTune = { seed: perf.seed, era: play.focus >= 0 ? layers[play.focus].id : null };
+      lastTune = play.tune;
       const done = play.focus < 0 && !guest ? strings.length : 0;
       const eras = new Set(); strings.forEach((st) => museums[st.m].links.forEach((li) => eras.add(li)));
       stopPlay();
@@ -1040,7 +1046,7 @@ function init(container, data, cb) {
   jiBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (!lastTune || !cb.onSend) return;
-    cb.onSend({ kind: 'tune', seed: lastTune.seed, era: lastTune.era });
+    cb.onSend({ kind: 'tune', ...lastTune });
     jiBtn.style.display = 'none';
   });
   if (cb.onSend && !guest) actions.appendChild(jiBtn);
@@ -1069,7 +1075,7 @@ function init(container, data, cb) {
     const tunes = li >= 0 && li < N && !quote ? TUNES[layers[li].id] : null;
     let tune = null;
     if (tunes && tunes.length) {
-      if (playTunes[li] == null) playTunes[li] = Math.floor(Math.random() * tunes.length);
+      if (playTunes[li] == null) playTunes[li] = Math.floor(seeded(play.tune.seed + li)() * tunes.length);
       tune = tunes[playTunes[li]];
       html += '<span class="nc-tune">♪ 《' + esc(tune.name) + '》 ' + esc(tune.story) + '</span>';
     }
