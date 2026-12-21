@@ -3974,8 +3974,11 @@ window.museumApp = function() {
       var url = location.origin + card.path;
       try {
         if (navigator.share) { await navigator.share({ title: card.title, text: card.description, url: url }); return; }
-      } catch (_) {}
-      try { await navigator.clipboard.writeText(url); this.flashToast('已备好，寄给友人吧'); }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        if (!confirm('分享未完成，要复制链接吗？')) return;
+      }
+      try { await navigator.clipboard.writeText(url); this.flashToast('链接已复制'); }
       catch (_) { prompt('复制下面的地址寄给友人：', url); }
     },
     shareCurrent() {
