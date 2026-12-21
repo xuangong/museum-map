@@ -44,6 +44,7 @@ it("serves crawler-ready public previews and an anonymous JPEG", async () => {
     expect(jpg.status).toBe(200)
     expect(jpg.headers.get("content-type")).toBe("image/jpeg")
     const bytes = Buffer.from(await jpg.arrayBuffer())
+    expect(bytes.equals(readFileSync("docs/home-share.jpg"))).toBe(true)
     expect(bytes.readUInt16BE(0)).toBe(0xffd8)
     const sof = bytes.indexOf(Buffer.from([0xff, 0xc0]))
     expect(sof).toBeGreaterThan(0)

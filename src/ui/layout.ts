@@ -27,7 +27,7 @@ export const FONT_CSS_HREF =
 
 // The VM receives HTTP from its TLS proxy. Use the public origin for crawler URLs.
 export const ORIGIN = "https://museum.xianliao.de5.net"
-export const DEFAULT_COVER = { src: COVER_SRC, alt: "中国博物馆地图 · 用脚步，给历史谱曲。", w: 1200, h: 630 }
+export const DEFAULT_COVER = { src: COVER_SRC, alt: "中国博物馆地图 · 金色鼎与红色定位标记", w: 1200, h: 630 }
 type Preview = Omit<Card, "title">
 
 // Serialized into the map client too, so transitions can remove stale image dimensions.

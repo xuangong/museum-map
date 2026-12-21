@@ -35,3 +35,14 @@
 《轻舟》用图为 Liuxingy 摄影[《夔门》](https://commons.wikimedia.org/wiki/File:白帝城·瞿塘峡_夔门_02.jpg)，经方形裁剪，沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。其余原画属公有领域。原画信息见书籍数据。
 
 安装 ImageMagick 后，运行 `bun scripts/book-share.ts <原图目录>` 即可从同名原图生成 `src/data/book-share.json`。脚本逐书指定取景框。服务端按原图路径匹配，并为方图生成独立缓存地址。如果更换了原画，更新取景框前会回退到新原画。阅读器继续使用原图。
+
+## 首页分享图
+
+[静态矢量源图](home-share.svg) · [1200 × 630 JPEG](home-share.jpg) · [中心方裁预览](home-share-square.jpg)
+
+仅用于默认分享预览。更新时先用 librsvg 和 ImageMagick 生成 JPEG，再把 JPEG 的 Base64 写入 `src/data/share.ts`，以便 VM 单文件部署。测试会逐字节比对本地响应与仓库成品。
+
+```sh
+rsvg-convert -w 2400 -h 1260 docs/home-share.svg | magick png:- -resize 1200x630 -strip -sampling-factor 4:4:4 -quality 94 docs/home-share.jpg
+magick docs/home-share.jpg -gravity center -crop 630x630+0+0 +repage -resize 180x180 -quality 94 docs/home-share-square.jpg
+```
